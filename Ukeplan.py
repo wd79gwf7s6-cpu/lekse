@@ -128,13 +128,23 @@ def monday_of_week(year, week):
 
 
 def first_date_in(text, monday):
-    """Finner forste dato i en celle. Enten 'dd.mm' eller et ukenavn."""
+    """Finner forste dato i en celle. Enten 'dd.mm' eller et ukenavn.
+
+    Godtar bare tall som kan vaere en ekte dato (maaned 1-12, dag 1-31),
+    og prøver alle treff i rekkefolge. Tall som ikke passer (for eksempel
+    klokkeslettet '08.30' eller oppgavenummeret '3.12' naaar maand > 12)
+    blir hoppet over i stedet for aa krasje.
+    """
     flat = squeeze(text).lower()
 
-    m = re.search(r"(\d{1,2})\.(\d{1,2})", flat)
-    if m:
+    for m in re.finditer(r"(\d{1,2})\.(\d{1,2})", flat):
         day, month = int(m.group(1)), int(m.group(2))
-        d = date(monday.year, month, day)
+        if not (1 <= day <= 31 and 1 <= month <= 12):
+            continue
+        try:
+            d = date(monday.year, month, day)
+        except ValueError:
+            continue
         if (d - monday).days < -180:
             d = date(monday.year + 1, month, day)
         elif (d - monday).days > 180:
