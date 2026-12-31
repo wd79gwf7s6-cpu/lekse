@@ -16,10 +16,18 @@ Slik leser den dokumentet:
   1. Finner ukenummer i teksten ("Uke 51") og regner ut mandagen i den uken.
   2. Leser tabellen med overskriften "Hjemmearbeid" / "Ferdig til".
   3. Leser tabellen "Innleveringer og vurderingssituasjoner".
-  4. Skriver tasks.json og homework.ics.
+  4. Leser infoteksten ("Info til eleven og hjemmet") og "Husk"-punktene.
+  5. Skriver tasks.json og homework.ics.
 
-Den gjetter - den er ikke en fast fasit. Skriv gjerne ut tabellen den lager
-og rett opp i tasks.json for hand der titlene ble rare.
+Kategorier:
+  homework   - fra Hjemmearbeid-tabellen
+  deliveries - fra Innleveringer-tabellen
+  info       - fra info/Husk-blokkene (ma derfor faar en dato finnes i teksten)
+
+Hvert hovednummer i tittelen boerer vrehe synlig nok for ord som
+'oppgave 3.12', 'side 104', 'kapittel 5' osv. for aa beregne antall steg.
+Estimatet er en gjetning og boerer justeres av den voksne i tasks.json
+eller i appen (felter: steps, minutes, known).
 """
 
 import argparse
@@ -37,29 +45,28 @@ WEEKDAYS = {
     "fredag": 4, "lordag": 5, "lørdag": 5, "sondag": 6, "søndag": 6,
 }
 
+# prioritetsliste fra den voksne:
+#   1 = norsk, engelsk, matte   2 = naturfag, samfunn, krle
+#   3 = kunst og handverk, musikk, kroppsøving, fremmedsprak
+#   4 = valgfag, udv
 SUBJECT_MAP = [
-    ("kunst", "kh"),
-    ("k&h", "kh"),
-    ("matematikk", "matematikk"),
-    ("norsk", "norsk"),
-    ("engelsk", "engelsk"),
-    ("samfunnsfag", "samfunn"),
-    ("naturfag", "naturfag"),
-    ("krle", "krle"),
-    ("kristendom", "krle"),
-    ("fremmedspråk", "fremmed"),
-    ("fremmedsprak", "fremmed"),
+    ("kunst", "kh"), ("k&h", "kh"),
+    ("matematikk", "matematikk"), ("norsk", "norsk"), ("engelsk", "engelsk"),
+    ("samfunnsfag", "samfunn"), ("naturfag", "naturfag"),
+    ("krle", "krle"), ("kristendom", "krle"),
+    ("fremmedspråk", "fremmed"), ("fremmedsprak", "fremmed"),
     ("valgfag", "valgfag"),
-    ("krø", "kro"),
-    ("kroppsøving", "kro"),
-    ("musikk", "musikk"),
-    ("udv", "udv"),
+    ("krø", "kro"), ("kroppsøving", "kro"),
+    ("musikk", "musikk"), ("udv", "udv"),
 ]
 
-SKIP_WORDS = [
-    "ingen lekser", "utgår", "utgar", "se onenote", "se it's", "se its",
-    "avtale med lærer", "avtale med larer",
-]
+SUBJECT_PRIORITIES = {
+    "norsk": 1, "engelsk": 1, "matematikk": 1,
+    "naturfag": 2, "samfunn": 2, "krle": 2,
+    "kh": 3, "musikk": 3, "kro": 3, "fremmed": 3,
+    "valgfag": 4, "udv": 4,
+    "annet": 9,
+}
 
 SUBJECT_NAMES = {
     "norsk": "Norsk", "matematikk": "Matematikk", "engelsk": "Engelsk",
@@ -69,6 +76,11 @@ SUBJECT_NAMES = {
     "udv": "UDV", "annet": "Annet",
 }
 
+SKIP_WORDS = [
+    "ingen lekser", "utgår", "utgar", "se onenote", "se it's", "se its",
+    "avtale med lærer", "avtale med larer",
+]
+
 
 # ---------- hjelpere ----------
 
@@ -77,7 +89,6 @@ def qn(tag):
 
 
 def squeeze(text):
-    """Fjern alle mellomrom - Word-deling av ord blir da ufarlig."""
     return re.sub(r"\s+", "", text or "")
 
 
@@ -85,7 +96,8 @@ def clean(text):
     return re.sub(r"[ \t]+", " ", (text or "")).strip()
 
 
-def read_tables(path):
+def read_doc(path):
+    """Returnerer (tekst, tabeller, avsnitt) fra et .docx-dokument."""
     with zipfile.ZipFile(path) as z:
         xml = z.read("word/document.xml")
     root = ET.fromstring(xml)
@@ -105,14 +117,21 @@ def read_tables(path):
                 row.append("\n".join(paras))
             rows.append(row)
         tables.append(rows)
-    return tables
 
+    body_paras = []
+    # Gaa gjennom dokumentet i rekkefolge for aa faa avsnitt utenfor tabeller.
+    body = root.find(qn("body"))
+    for child in body:
+        if child.tag == qn("tbl"):
+            continue
+        for p in child.iter(qn("p")):
+            txt = "".join(t.text or "" for t in p.iter(qn("t")))
+            txt = clean(txt)
+            if txt:
+                body_paras.append(txt)
 
-def doc_text(path):
-    with zipfile.ZipFile(path) as z:
-        xml = z.read("word/document.xml")
-    root = ET.fromstring(xml)
-    return "".join(t.text or "" for t in root.iter(qn("t")))
+    full_text = "".join(t.text or "" for t in root.iter(qn("t")))
+    return full_text, tables, body_paras
 
 
 def subject_id(name):
@@ -130,10 +149,8 @@ def monday_of_week(year, week):
 def first_date_in(text, monday):
     """Finner forste dato i en celle. Enten 'dd.mm' eller et ukenavn.
 
-    Godtar bare tall som kan vaere en ekte dato (maaned 1-12, dag 1-31),
-    og prøver alle treff i rekkefolge. Tall som ikke passer (for eksempel
-    klokkeslettet '08.30' eller oppgavenummeret '3.12' naaar maand > 12)
-    blir hoppet over i stedet for aa krasje.
+    Godtar bare dag 1-31 og maaned 1-12, og prover alle treff i rekkefolge.
+    Klokkeslett ('08.30'), oppgavenummer ('3.12') og sidetall blir hoppet over.
     """
     flat = squeeze(text).lower()
 
@@ -158,6 +175,22 @@ def first_date_in(text, monday):
     return None
 
 
+def count_items(text):
+    """Tell eksplisitte antall-elementer i teksten."""
+    n = 0
+    n += len(re.findall(r"oppgave\s*\d+(?:\s*[—–-]\s*\d+)?", text, flags=re.I))
+    n += len(re.findall(r"side(?:ne)?\s*\d+\s*[—–-]\s*\d+", text, flags=re.I))
+    n += len(re.findall(r"side\s*\d+", text, flags=re.I))
+    n += len(re.findall(r"s\.\s*\d+\s*[—–-]\s*\d+", text))
+    n += len(re.findall(r"kapittel\s*\d+", text, flags=re.I))
+    n += len(re.findall(r"kap\.\s*\d+", text, flags=re.I))
+    n += len(re.findall(r"pkt\.?\s*\d+", text, flags=re.I))
+    n += len(re.findall(r"\d+\s*(?=\s*spørsmål)", text, flags=re.I))
+    if n:
+        return n
+    return 0
+
+
 def short_title(text, max_words=9):
     t = clean(re.sub(r"\s+", " ", text or ""))
     t = re.sub(r"Gruppe\s*\d.*", " ", t, flags=re.IGNORECASE)
@@ -180,10 +213,86 @@ def is_skip(text):
     return False
 
 
+def parse_time_time(text):
+    """Finner forste klokkeslett 'hh.mm' eller 'hh:mm' i teksten."""
+    flat = squeeze(text)
+    m = re.search(r"(\d{1,2})[.:](\d{2})", flat)
+    if m:
+        hh, mm = int(m.group(1)), int(m.group(2))
+        if 0 <= hh <= 23 and 0 <= mm <= 59:
+            return "%02d:%02d" % (hh, mm)
+    return None
+
+
+def estimate_for(title, text):
+    """Gir (steps, minutes, known) basert paa ord i oppgaveteksten.
+
+    Dette er en tommelfingerregel, ikke en vitenskapelig modell.
+    Grunnestimater per opgavetype (min):
+      lese = 3 min per side      (tempo for en dyslektisk 14-aaring, med oppfolging)
+      skriveoppgave/presentasjon = 20 min grunn + litt per ekstra trinn
+      repetition/praksis (sprak, tallforstaelse) = 15 min
+      ingenting funnet = 20 min standard
+    Antall steg = telle-elementer funnet i teksten, minimum 2.
+    known: 0 = nytt stoff hvis teksten nevner 'nytt', 'les', 'kapittel',
+           'forsta', 'introduksjon' eller lignende, ellers 1.
+    """
+    flat = (title + " " + text).lower()
+
+    # --- steg ---
+    steps = count_items(text)
+    if steps <= 0:
+        steps = 2 if len(flat) > 120 else 1
+
+    # --- tidsledd ---
+    minutes = 20
+
+    sides = re.findall(r"side(?:ne)?\s*(\d+)\s*[—–-]\s*(\d+)", flat)
+    if not sides:
+        sides = re.findall(r"s\.\s*(\d+)\s*[—–-]\s*(\d+)", flat)
+    if sides:
+        a, b = int(sides[0][0]), int(sides[0][1])
+        lo, hi = min(a, b), max(a, b)
+        pages = max(1, hi - lo + 1)
+        minutes = max(minutes, pages * 3)
+    else:
+        singles = re.findall(r"(?:side(?:ne)?|s\.)\s*(\d+)", flat)
+        if singles:
+            pages = max(1, len(set(singles)))
+            minutes = max(minutes, pages * 3)
+
+    if re.search(r"presentasjon|fremføring|fremforing|innspilling|levere|levering|powerpoint", flat):
+        minutes += 25
+    if re.search(r"skriv|tegn|lage|lag|produser|rapport", flat):
+        minutes += 20
+    if re.search(r"gjør|gjor|oppgaver|oppgave", flat):
+        minutes += 15
+    if re.search(r"repeter|hør|hør gjennom|øv|øve|practise|memorer|lær deg", flat):
+        minutes = max(minutes, 15)
+
+    # --- nytt eller kjent stoff ---
+    known = 1
+    if re.search(r"ny(?:tt)?\s+(?:stoff|tema|emne)|kapittel|introduksjon|første gang",
+                 flat):
+        known = 0
+    elif re.search(r"les\b|lese", flat) and not re.search(r"gjennomgå|gjennomgor|gjennom ga", flat):
+        known = 0  # fritt lesing av ny tekst telles som nytt stoff
+
+    return steps, round(minutes / 5) * 5, known
+
+
+def slugify(s):
+    t = s.lower()
+    for a, b in [("æ", "a"), ("ø", "o"), ("å", "a")]:
+        t = t.replace(a, b)
+    t = re.sub(r"[^a-z0-9]+", "-", t)
+    return t.strip("-")[:40]
+
+
 # ---------- les ukeplanen ----------
 
 def build(path, year, default_time):
-    text = doc_text(path)
+    text, tables, paras = read_doc(path)
 
     m = re.search(r"[Uu]ke\s*(\d{1,2})", text)
     if not m:
@@ -198,43 +307,54 @@ def build(path, year, default_time):
         klass = mk.group(1)
 
     monday = monday_of_week(year, week)
-    tables = read_tables(path)
 
     tasks = []
     used_keys = set()
 
-    def add(sub, title, d, first):
+    def add(cat, sub, title, d, first, extra=None):
         if not title or not d:
             return
-        key = (sub, d.isoformat())
+        key = (cat, sub, d.isoformat())
         if key in used_keys:
             return
         used_keys.add(key)
-        tasks.append({
-            "id": "%s-%s" % (sub, d.isoformat()),
+        t = {
+            "id": "%s-%s-%s" % (cat, sub, d.isoformat()),
+            "cat": cat,
             "sub": sub,
             "title": title,
             "due": "%sT%s" % (d.isoformat(), default_time),
             "first": first or "Åpne faget og finn oppgaven.",
-        })
+        }
+        if extra:
+            t.update(extra)
+        tasks.append(t)
 
-    # 1) Innleveringer og vurderingssituasjoner
+    # 1) Innleveringer og vurderingssituasjoner  -> cat=deliveries
     for table in tables:
         for row in table[:1]:
             flat = squeeze(" ".join(row)).lower()
-            if "dato" in flat and ("innlevering" in flat or "info" in flat or "fag" in flat):
+            if "dato" in flat and ("innlevering" in flat or "vurdering" in flat):
                 for r in table[1:]:
                     if len(r) < 3:
                         continue
+                    if is_skip(r[1]) or is_skip(r[2]):
+                        continue
                     d = first_date_in(r[0], monday)
                     sub = subject_id(r[1])
-                    info = r[2]
-                    if is_skip(r[1]) or is_skip(info):
-                        continue
-                    add(sub, short_title(info), d,
-                        "Åpne %s og sjekk hva som skal leveres." % r[1].strip())
+                    steps, minutes, known = estimate_for(short_title(r[2]), r[2])
+                    extra = {}
+                    tt = parse_time_time(r[0])
+                    if tt:
+                        extra["due"] = "%sT%s" % (d.isoformat(), tt)
+                    extra["steps"] = steps
+                    extra["minutes"] = minutes
+                    extra["known"] = known
+                    add("deliveries", sub, short_title(r[2]), d,
+                        "Åpne %s og sjekk hva som skal leveres." % r[1].strip(),
+                        extra)
 
-    # 2) Hjemmearbeid-tabellen
+    # 2) Hjemmearbeid-tabellen  -> cat=homework
     for table in tables:
         header_idx = None
         cols = {}
@@ -272,10 +392,48 @@ def build(path, year, default_time):
             d = first_date_in(due_txt, monday)
             if d is None:
                 d = first_date_in(fag + " " + hw, monday)
-            add(subject_id(fag), short_title(hw), d,
-                "Åpne %s og finn oppgaven." % fag.strip())
+            sub = subject_id(fag)
+            steps, minutes, known = estimate_for(short_title(hw), hw)
+            add("homework", sub, short_title(hw), d,
+                "Åpne %s og finn oppgaven." % fag.strip(),
+                {"steps": steps, "minutes": minutes, "known": known})
+
+    # 3) Info til eleven og hjemmet + Husk  -> cat=info
+    info_lines = []
+    collect = False
+    for p in paras:
+        flat = squeeze(p).lower()
+        if "infoeleven" in flat.replace(" ", "") or "infotileleven" in flat.replace(" ", "") \
+           or "infoileleven" in flat.replace(" ", "") or "infotilhemmet" in flat.replace(" ", ""):
+            collect = True
+            continue
+        if collect and ("kontaktlærer" in flat or "kontaktlarer" in flat):
+            collect = False
+            continue
+        if collect:
+            info_lines.append(p)
+
+    for line in info_lines:
+        if is_skip(line):
+            continue
+        # Tell bare linjer som inneholder en dato/ukedag + et tidspunkt,
+        # slik at generelle oppfordringer ("Matpakke og vannflaske") ikke
+        # blir til falske kalenderpunkter.
+        has_time = bool(re.search(r"\d{1,2}[.:]\d{2}", squeeze(line)))
+        d = first_date_in(line, monday)
+        if not d or not has_time:
+            continue
+        tt = parse_time_time(line) or "08:30"
+        title = short_title(line, max_words=8)
+        add("info", "annet", title, d,
+            line,
+            {"due": "%sT%s" % (d.isoformat(), tt),
+             "info": line, "place": ""})
 
     tasks.sort(key=lambda t: (t["due"], t["sub"]))
+    # Prioritet som nummer paa hvert element.
+    for t in tasks:
+        t["priority"] = SUBJECT_PRIORITIES.get(t["sub"], 9)
 
     return {
         "week": week,
@@ -295,7 +453,6 @@ def ics_escape(s):
 
 
 def fold(line):
-    """RFC 5545: linjer bor ikke vaere over 75 tegn."""
     out = []
     while len(line.encode("utf-8")) > 74:
         cut = 74
@@ -319,11 +476,21 @@ def write_ics(plan, path, alarm_minutes=(1440, 60)):
     ]
 
     for t in plan["tasks"]:
-        start = t["due"].replace("-", "").replace(":", "").replace("T", "T")
         dt = datetime.strptime(t["due"], "%Y-%m-%dT%H:%M")
+        start = dt.strftime("%Y%m%dT%H%M")
         end = (dt + timedelta(minutes=30)).strftime("%Y%m%dT%H%M")
         sub_name = SUBJECT_NAMES.get(t["sub"], t["sub"])
-        desc = "Fag: %s\nFørste steg: %s" % (sub_name, t.get("first", ""))
+        if t.get("cat") == "info":
+            summary = "Info – %s" % t["title"]
+        else:
+            summary = "%s – %s" % (sub_name, t["title"])
+        desc_parts = []
+        if t.get("info"):
+            desc_parts.append(t["info"])
+        if t.get("first"):
+            desc_parts.append("Første steg: %s" % t["first"])
+        desc_parts.append("Anslag: ca %s min" % t.get("minutes", 20))
+        desc = "\n".join(desc_parts)
 
         lines += [
             "BEGIN:VEVENT",
@@ -331,9 +498,9 @@ def write_ics(plan, path, alarm_minutes=(1440, 60)):
             "DTSTAMP:%s" % stamp,
             "DTSTART:%s" % start,
             "DTEND:%s" % end,
-            "SUMMARY:%s – %s" % (ics_escape(sub_name), ics_escape(t["title"])),
+            "SUMMARY:%s" % ics_escape(summary),
             "DESCRIPTION:%s" % ics_escape(desc),
-            "CATEGORIES:LEKSE",
+            "CATEGORIES:%s" % t.get("cat", "homework").upper(),
         ]
         for mins in alarm_minutes:
             lines += [
@@ -363,12 +530,18 @@ def print_summary(plan, ics_path):
         print("Ingen oppgaver funnet. Sjekk at dokumentet har tabellen 'Hjemmearbeid'.")
         return
     for t in plan["tasks"]:
-        print("%s  %-12s  %s" % (t["due"][:16].replace("T", " "), t["sub"], t["title"]))
+        cat = t.get("cat", "homework")[:4]
+        est = t.get("minutes", "")
+        st = t.get("steps", "")
+        kn = "NY" if t.get("known") == 0 else "  "
+        print("%s  %-5s %-12s P%s  %3s min %s steg %s  %s" % (
+            t["due"][:16].replace("T", " "), cat, t["sub"],
+            t.get("priority", "?"), est, st, kn, t["title"]))
     print("-" * 78)
-    print("%d oppgaver skrevet." % len(plan["tasks"]))
+    print("%d punkter skrevet." % len(plan["tasks"]))
     print("Kalender: %s  (%d hendelser, paaminnelse 1 dag og 1 time for)" % (ics_path, len(plan["tasks"])))
-    print("Les gjennom listen over. Rett gjerne opp titler i tasks.json for hand.")
-    print()
+    print("Estimatene er tommelfingerregler - rett 'minutes'/'steps'/'known' i tasks.json")
+    print("eller i appen hvis de stemmer dårleg.")
 
 
 def main():
