@@ -1,79 +1,57 @@
 {
-  "week": 51,
+  "week": 49,
   "class": "8E",
   "year": 2026,
-  "monday": "2026-12-14",
-  "source": "8E uke 51.docx",
+  "monday": "2026-11-30",
+  "source": "8E uke 52.docx",
   "tasks": [
     {
-      "id": "engelsk-2026-12-14",
-      "sub": "engelsk",
-      "title": "Presentasjon av engelspråklig land i liten gruppe (i K&H-økten …",
-      "due": "2026-12-14T08:30",
-      "first": "Åpne Engelsk og sjekk hva som skal leveres."
-    },
-    {
-      "id": "kro-2026-12-14",
-      "sub": "kro",
-      "title": "På tirsdag så har Tom avspasering",
-      "due": "2026-12-14T08:30",
-      "first": "Åpne KRØ og finn oppgaven."
-    },
-    {
-      "id": "norsk-2026-12-14",
-      "sub": "norsk",
-      "title": "Innspilling og levering av presentasjon (for alle som ikke …",
-      "due": "2026-12-14T08:30",
-      "first": "Åpne Norsk og sjekk hva som skal leveres."
-    },
-    {
-      "id": "kh-2026-12-15",
-      "sub": "kh",
-      "title": "Innlevering av powerpoint til sashiko-oppgaven",
-      "due": "2026-12-15T08:30",
-      "first": "Åpne K&H og sjekk hva som skal leveres."
-    },
-    {
-      "id": "norsk-2026-12-16",
-      "sub": "norsk",
-      "title": "Dersom du ikke har spilt inn din analyse av …",
-      "due": "2026-12-16T08:30",
-      "first": "Åpne Norsk og finn oppgaven."
-    },
-    {
-      "id": "samfunn-2026-12-16",
-      "sub": "samfunn",
-      "title": "Fremføringer",
-      "due": "2026-12-16T08:30",
-      "first": "Åpne Samfunnsfag og sjekk hva som skal leveres."
-    },
-    {
-      "id": "matematikk-2026-12-17",
+      "id": "homework-matematikk-2026-11-30",
+      "cat": "homework",
       "sub": "matematikk",
-      "title": "Oppgave 3.12-3.14 s.104-105 i matemagisk",
-      "due": "2026-12-17T08:30",
-      "first": "Åpne Matematikk og finn oppgaven."
+      "title": "Bruk øveprøven aktivt og repeter temaer/verktøy som vi har …",
+      "due": "2026-11-30T08:30",
+      "first": "Åpne Matematikk og finn oppgaven.",
+      "steps": 2,
+      "minutes": 45,
+      "known": 1,
+      "priority": 1
     },
     {
-      "id": "naturfag-2026-12-17",
+      "id": "homework-samfunn-2026-12-01",
+      "cat": "homework",
+      "sub": "samfunn",
+      "title": "Hvis du har tatt med tegneserien din hjem, må …",
+      "due": "2026-12-01T08:30",
+      "first": "Åpne Samfunnsfag og finn oppgaven.",
+      "steps": 2,
+      "minutes": 80,
+      "known": 1,
+      "priority": 2
+    },
+    {
+      "id": "homework-engelsk-2026-12-02",
+      "cat": "homework",
+      "sub": "engelsk",
+      "title": "Tips til hvordan du kan forberede deg til engelsk …",
+      "due": "2026-12-02T08:30",
+      "first": "Åpne Engelsk og finn oppgaven.",
+      "steps": 2,
+      "minutes": 35,
+      "known": 0,
+      "priority": 1
+    },
+    {
+      "id": "homework-naturfag-2026-12-04",
+      "cat": "homework",
       "sub": "naturfag",
-      "title": "Les side 94-96, gjør oppsummeringsoppgaver på s.96",
-      "due": "2026-12-17T08:30",
-      "first": "Åpne Naturfag og finn oppgaven."
-    },
-    {
-      "id": "krle-2027-01-05",
-      "sub": "krle",
-      "title": "Fremføringer (i norskøkta)",
-      "due": "2027-01-05T08:30",
-      "first": "Åpne KRLE og sjekk hva som skal leveres."
-    },
-    {
-      "id": "naturfag-2027-01-07",
-      "sub": "naturfag",
-      "title": "Muntlig gruppepresentasjon",
-      "due": "2027-01-07T08:30",
-      "first": "Åpne Naturfag og sjekk hva som skal leveres."
+      "title": "Egenvurderingsmal deles med elevene på mandag og egenvurdering må …",
+      "due": "2026-12-04T08:30",
+      "first": "Åpne Naturfag og finn oppgaven.",
+      "steps": 2,
+      "minutes": 20,
+      "known": 0,
+      "priority": 2
     }
   ]
 }
