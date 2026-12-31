@@ -2,7 +2,7 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, time_title=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#fbf9f7">
@@ -32,16 +32,27 @@
   .pending{font-size:.85rem; font-weight:600; color:var(--muted)}
   .pending[hidden]{display:none}
 
+  .cat-head{
+    font-size:.72rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+    color:#a2a8b0; margin:6px 0 -4px; padding-left:2px;
+  }
+  .cat-sep{border:0; border-top:1px dashed var(--line); margin:8px 0 2px}
+
   .tasks{flex:1; display:flex; flex-direction:column; gap:12px}
   .task{
     position:relative; background:var(--card); border:1px solid var(--line);
     border-radius:16px; padding:13px 14px 14px 19px;
     display:flex; flex-direction:column; gap:9px;
-    flex:1 1 0; min-height:140px; max-height:230px; overflow:hidden;
+    min-height:140px; overflow:hidden;
   }
   .task::before{content:""; position:absolute; left:0; top:0; bottom:0; width:7px; background:var(--c)}
   .row1{display:flex; align-items:center; justify-content:space-between; gap:8px}
   .subject{font-size:.78rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--c)}
+  .row1r{display:flex; align-items:center; gap:6px}
+  .prio{
+    font-size:.72rem; font-weight:800; padding:3px 8px; border-radius:99px;
+    background:#eceae6; color:#5a5f68; white-space:nowrap;
+  }
   .speak{
     border:0; background:none; font-size:1.05rem; line-height:1;
     color:var(--muted); padding:4px 2px; margin:-4px -2px -4px 0; cursor:pointer;
@@ -54,11 +65,14 @@
     font-size:.86rem; font-weight:600; color:#8a4b12; line-height:1.35;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
   }
-  .pill{
-    align-self:flex-start; font-size:.86rem; font-weight:600;
-    padding:4px 10px; border-radius:99px; background:#f3f0ec; color:#4a4f58;
+  .meta{display:flex; flex-wrap:wrap; gap:6px}
+  .chip{
+    font-size:.8rem; font-weight:600; padding:3px 9px; border-radius:99px;
+    background:#f3f0ec; color:#4a4f58; white-space:nowrap;
   }
-  .pill.soon{background:#fdf1d8; color:#6a4a06}
+  .chip.soon{background:#fdf1d8; color:#6a4a06}
+  .chip.new{background:#e8effc; color:#1a56b0}
+
   .actions{display:flex; gap:10px; margin-top:auto}
   .open{
     flex:1; height:52px; display:flex; align-items:center; justify-content:center;
@@ -71,6 +85,15 @@
     font-weight:800; font-size:1rem; cursor:pointer;
   }
   .open:active,.done:active,.ghost:active,.speak:active{transform:scale(.98)}
+
+  .info-card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:12px 14px 12px 19px; position:relative;
+  }
+  .info-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:7px; background:var(--c,#8a4b12)}
+  .info-title{font-size:.95rem; font-weight:800; margin:0 0 4px}
+  .info-body{font-size:.9rem; line-height:1.45; color:#3a3f47}
+  .info-date{font-size:.8rem; font-weight:700; color:#6a4a06; margin-top:6px}
 
   .empty{
     flex:1; display:flex; align-items:center; justify-content:center;
@@ -89,7 +112,6 @@
     overflow:hidden;
   }
   .tile:active{transform:scale(.97)}
-  .tile.last{border-color:#c9c3ba; background:#f6f3ef; color:#4a4f58}
 
   footer{display:flex; gap:10px}
   .ghost{
@@ -135,6 +157,8 @@
   .row2{display:flex; gap:9px; align-items:center}
   .row2 input[type=range]{flex:1; padding:0; border:0; background:none; accent-color:#2f8f6b}
   .rateval{font-size:.85rem; font-weight:700; color:#4a4f58; min-width:44px; text-align:right}
+  .tri{display:flex; gap:8px}
+  .tri input{width:52px; text-align:center}
   .addbox{display:flex; flex-direction:column; gap:9px; padding-top:6px; border-top:1px solid var(--line)}
   .addbox button, .sheet-actions button, .approve-actions button{
     height:48px; border-radius:12px; border:1.5px solid var(--line);
@@ -172,7 +196,7 @@
     <div class="pending" id="pendingLine" hidden></div>
   </header>
 
-  <main class="tasks" id="taskList"></main>
+  <main id="feed" style="display:flex; flex-direction:column; gap:12px; flex:1"></main>
   <div class="empty" id="allDone" hidden></div>
 
   <div class="rhead">Snarveier</div>
@@ -185,7 +209,7 @@
   <button class="editlink" id="editBtn" type="button">Innstillinger (voksen)</button>
 </div>
 
-<!-- ---------- PIN-lås for innstillinger ---------- -->
+<!-- ---------- PIN-lås ---------- -->
 <div class="sheet" id="gate" hidden>
   <div class="panel small">
     <h3>Voksen?</h3>
@@ -200,7 +224,7 @@
   </div>
 </div>
 
-<!-- ---------- lever-inn-panel ---------- -->
+<!-- ---------- lever-inn ---------- -->
 <div class="sheet" id="handin" hidden>
   <div class="panel">
     <h3 id="hiHeading">Send til godkjenning</h3>
@@ -221,31 +245,21 @@
   </div>
 </div>
 
-<!-- ---------- innstillingspanel ---------- -->
+<!-- ---------- innstillinger ---------- -->
 <div class="sheet" id="sheet" hidden>
   <div class="panel">
     <h3>Lenker og innstillinger</h3>
-    <p class="hint">Åpne hvert fag på telefonen én gang mens du er innlogget, kopier adressen og lim den inn her. Lenkene kan også legges inn i config.json i repoet – da følger de med til alle enheter automatisk. Verdier satt her på telefonen vinner over config.json.</p>
+    <p class="hint">Lenker kan også legges inn i config.json i repoet – da følger de med til alle enheter. Verdier satt her på telefonen vinner over config.json.</p>
 
     <div id="linkBox"></div>
 
     <div class="addbox">
       <h4>Snarveier</h4>
-      <label>It's Learning
-        <input id="resIts" type="url" inputmode="url" placeholder="https://osloskolen.itslearning.com">
-      </label>
-      <label>Teams
-        <input id="resTeams" type="url" inputmode="url" placeholder="https://teams.cloud.microsoft">
-      </label>
-      <label>OneNote
-        <input id="resOnenote" type="url" inputmode="url" placeholder="https://www.office.com/launch/onenote">
-      </label>
-      <label>Tibi
-        <input id="resTibi" type="url" inputmode="url" placeholder="https://tibi.no/boker/">
-      </label>
-      <label>Ukeplanen (Word-filen)
-        <input id="resSrc" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/…/ukeplan.docx">
-      </label>
+      <label>It's Learning<input id="resIts" type="url" inputmode="url" placeholder="https://osloskolen.itslearning.com"></label>
+      <label>Teams<input id="resTeams" type="url" inputmode="url" placeholder="https://teams.cloud.microsoft"></label>
+      <label>OneNote<input id="resOnenote" type="url" inputmode="url" placeholder="https://www.office.com/launch/onenote"></label>
+      <label>Tibi<input id="resTibi" type="url" inputmode="url" placeholder="https://tibi.no/boker/"></label>
+      <label>Ukeplanen (Word-filen)<input id="resSrc" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/…/ukeplan.docx"></label>
     </div>
 
     <label>AI-chat (spørsmålet havner etter =)
@@ -254,9 +268,7 @@
 
     <div class="addbox">
       <h4>Stemme</h4>
-      <label>Leseopp-stemme
-        <select id="voiceSel"><option value="">Standard (norsk)</option></select>
-      </label>
+      <label>Leseopp-stemme<select id="voiceSel"><option value="">Standard (norsk)</option></select></label>
       <label>Hastighet
         <div class="row2">
           <input id="rateRange" type="range" min="0.6" max="1.4" step="0.05" value="0.95">
@@ -267,22 +279,28 @@
 
     <div class="addbox">
       <h4>Godkjenning</h4>
-      <p class="hint">Lim inn URL-en fra Apps Script (slutter på /exec) og den hemmelige koden. Da får du en e-post med Godkjenn-knapp. Uten dette godkjenner du direkte her med PIN-koden.</p>
-      <label>Godkjenning-URL
-        <input id="apprInput" type="url" inputmode="url" placeholder="https://script.google.com/…/exec">
-      </label>
-      <label>Hemmelig kode
-        <input id="keyInput" type="text" placeholder="samme som KEY i scriptet">
-      </label>
-      <label>PIN for voksen (låser også innstillinger)
-        <input id="pinInput" type="text" inputmode="numeric" maxlength="8" placeholder="4 siffer">
-      </label>
+      <p class="hint">Lim inn URL-en fra Apps Script (slutter på /exec) og den hemmelige koden. Da får du en e-post med Godkjenn-knapp.</p>
+      <label>Godkjenning-URL<input id="apprInput" type="url" inputmode="url" placeholder="https://script.google.com/…/exec"></label>
+      <label>Hemmelig kode<input id="keyInput" type="text" placeholder="samme som KEY i scriptet"></label>
+      <label>PIN for voksen<input id="pinInput" type="text" inputmode="numeric" maxlength="8" placeholder="4 siffer"></label>
     </div>
 
     <div class="addbox">
       <h4>Legg til én oppgave</h4>
       <input id="newTitle" type="text" placeholder="Kort tittel, 5–8 ord">
       <select id="newSub"></select>
+      <label>Kategori
+        <select id="newCat">
+          <option value="homework">Lekse</option>
+          <option value="deliveries">Innlevering</option>
+          <option value="info">Info</option>
+        </select>
+      </label>
+      <div class="tri">
+        <label>Trinn<input id="newSteps" type="number" min="1" max="20" value="3" style="width:70px"></label>
+        <label>Min<input id="newMinutes" type="number" min="5" max="300" value="30" style="width:70px"></label>
+        <label>Ny?<input id="newKnown" type="checkbox" style="width:22px"></label>
+      </div>
       <div class="row2">
         <input id="newDate" type="date">
         <input id="newTime" type="time" value="08:30">
@@ -306,24 +324,23 @@
 (function(){
   'use strict';
 
-  /* ---------- fag: farge + standardlenke ---------- */
+  /* ---------- fag, farge, prioritet ---------- */
   var SUBJECTS = [
-    { id:'norsk',      name:'Norsk',              color:'#6b2fd4', url:'https://osloskolen.itslearning.com/CourseCards' },
-    { id:'matematikk', name:'Matematikk',         color:'#1a56b0', url:'https://tibi.no/boker/' },
-    { id:'engelsk',    name:'Engelsk',            color:'#0b7a5c', url:'https://osloskolen.itslearning.com/CourseCards' },
-    { id:'samfunn',    name:'Samfunnsfag',        color:'#b3550a', url:'https://osloskolen.itslearning.com/CourseCards' },
-    { id:'naturfag',   name:'Naturfag',           color:'#0e6a80', url:'https://tibi.no/boker/' },
-    { id:'krle',       name:'KRLE',               color:'#7a3b6b', url:'https://osloskolen.itslearning.com/CourseCards' },
-    { id:'kh',         name:'Kunst og håndverk',  color:'#5b6b1f', url:'https://teams.cloud.microsoft' },
-    { id:'fremmed',    name:'Fremmedspråk',       color:'#4a5568', url:'https://teams.cloud.microsoft' },
-    { id:'kro',        name:'Kroppsøving',        color:'#0e6a80', url:'' },
-    { id:'musikk',     name:'Musikk',             color:'#8a4b12', url:'' },
-    { id:'valgfag',    name:'Valgfag',            color:'#4a5568', url:'https://teams.cloud.microsoft' },
-    { id:'udv',        name:'UDV',                color:'#4a5568', url:'' },
-    { id:'annet',      name:'Annet',              color:'#5a5f68', url:'' }
+    { id:'norsk',      name:'Norsk',              color:'#6b2fd4', prio:1, url:'https://osloskolen.itslearning.com/CourseCards' },
+    { id:'engelsk',    name:'Engelsk',            color:'#0b7a5c', prio:1, url:'https://osloskolen.itslearning.com/CourseCards' },
+    { id:'matematikk', name:'Matematikk',         color:'#1a56b0', prio:1, url:'https://tibi.no/boker/' },
+    { id:'naturfag',   name:'Naturfag',           color:'#0e6a80', prio:2, url:'https://tibi.no/boker/' },
+    { id:'samfunn',    name:'Samfunnsfag',        color:'#b3550a', prio:2, url:'https://osloskolen.itslearning.com/CourseCards' },
+    { id:'krle',       name:'KRLE',               color:'#7a3b6b', prio:2, url:'https://osloskolen.itslearning.com/CourseCards' },
+    { id:'kh',         name:'Kunst og håndverk',  color:'#5b6b1f', prio:3, url:'https://teams.cloud.microsoft' },
+    { id:'musikk',     name:'Musikk',             color:'#8a4b12', prio:3, url:'' },
+    { id:'kro',        name:'Kroppsøving',        color:'#0e6a80', prio:3, url:'' },
+    { id:'fremmed',    name:'Fremmedspråk',       color:'#4a5568', prio:3, url:'https://teams.cloud.microsoft' },
+    { id:'valgfag',    name:'Valgfag',            color:'#4a5568', prio:4, url:'https://teams.cloud.microsoft' },
+    { id:'udv',        name:'UDV',                color:'#4a5568', prio:4, url:'' },
+    { id:'annet',      name:'Annet',              color:'#5a5f68', prio:9, url:'' }
   ];
 
-  /* ---------- snarveier (systemlenker) ---------- */
   var RESOURCES = [
     { id:'itslearning', name:'It\'s Learning', input:'resIts',    def:'https://osloskolen.itslearning.com' },
     { id:'teams',       name:'Teams',          input:'resTeams',  def:'https://teams.cloud.microsoft' },
@@ -331,16 +348,29 @@
     { id:'tibi',        name:'Tibi',           input:'resTibi',   def:'https://tibi.no/boker/' }
   ];
 
+  var CATS = [
+    { id:'homework',   name:'Lekse' },
+    { id:'deliveries', name:'Innleveringer' },
+    { id:'info',       name:'Info' }
+  ];
+
+  /* ---------- innebygd reserveplan, uke 51 ---------- */
   var FALLBACK = [
-    { id:'norsk-analyse',  sub:'norsk',      title:'Spill inn analyse av egen tekst',      due:'2026-12-14T08:30' },
-    { id:'engelsk-land',   sub:'engelsk',    title:'Presenter ditt engelskspråklige land', due:'2026-12-14T08:30' },
-    { id:'kh-sashiko',     sub:'kh',         title:'Lever PowerPoint om sashiko',          due:'2026-12-15T08:30' },
-    { id:'tegneserie',     sub:'norsk',      title:'Tegneserie om den franske revolusjon', due:'2026-12-16T08:30' },
-    { id:'samfunn-mini',   sub:'samfunn',    title:'Fremfør miniprosjekt om en hendelse',  due:'2026-12-16T08:30' },
-    { id:'matte-3-12',     sub:'matematikk', title:'Oppgave 3.12–3.14, side 104–105',      due:'2026-12-17T08:30' },
-    { id:'naturfag-94',    sub:'naturfag',   title:'Les side 94–96, gjør oppgaver',        due:'2026-12-17T08:30' },
-    { id:'krle-framforing',sub:'krle',       title:'Fremføring i norskøkta',               due:'2027-01-05T08:30' },
-    { id:'naturfag-gruppe',sub:'naturfag',   title:'Muntlig gruppepresentasjon',           due:'2027-01-07T08:30' }
+    { id:'norsk-analyse',   cat:'homework',   sub:'norsk',      title:'Spill inn analyse av egen tekst',      due:'2026-12-16T08:30', steps:2, minutes:20, known:1 },
+    { id:'engelsk-land',    cat:'homework',   sub:'engelsk',    title:'Presenter ditt engelskspråklige land', due:'2026-12-14T08:30', steps:3, minutes:45, known:1 },
+    { id:'kh-sashiko',      cat:'deliveries', sub:'kh',         title:'Lever PowerPoint om sashiko',          due:'2026-12-15T08:30', steps:2, minutes:15, known:1 },
+    { id:'tegneserie',      cat:'homework',   sub:'norsk',      title:'Tegneserie om den franske revolusjon', due:'2026-12-16T08:30', steps:5, minutes:60, known:0 },
+    { id:'samfunn-mini',    cat:'deliveries', sub:'samfunn',    title:'Fremfør miniprosjekt om en hendelse',  due:'2026-12-16T08:30', steps:4, minutes:40, known:1 },
+    { id:'matte-3-12',      cat:'homework',   sub:'matematikk', title:'Oppgave 3.12–3.14, side 104–105',      due:'2026-12-17T08:30', steps:4, minutes:40, known:0 },
+    { id:'naturfag-94',     cat:'homework',   sub:'naturfag',   title:'Les side 94–96, gjør oppgaver',        due:'2026-12-17T08:30', steps:2, minutes:30, known:0 },
+    { id:'krle-framforing', cat:'deliveries', sub:'krle',       title:'Fremføring i norskøkta',               due:'2027-01-05T08:30', steps:1, minutes:10, known:1 },
+    { id:'naturfag-gruppe', cat:'deliveries', sub:'naturfag',   title:'Muntlig gruppepresentasjon',           due:'2027-01-07T08:30', steps:3, minutes:30, known:1 },
+    { id:'info-jul',        cat:'info',       sub:'annet',      title:'Juleferie',                            due:'2026-12-18T09:00',
+      info:'Vi ønsker dere alle en veldig god juleferie! Vi ses igjen mandag 4. januar.', place:'Hjemme' },
+    { id:'info-ute',        cat:'info',       sub:'annet',      title:'Utegym tirsdag – møt skiftet kl 08.30', due:'2026-12-15T08:30',
+      info:'Oppmøte utenfor KRØ-salen, ferdig skiftet klokka 08.30.', place:'KRØ-salen' },
+    { id:'info-mattehjelp', cat:'info',       sub:'matematikk', title:'Leksehjelp i matematikk tirsdag 14.05', due:'2026-12-15T14:05',
+      info:'Leksehjelp i matematikk på tirsdager i klasserom 1.1 (10A).', place:'Klasserom 1.1' }
   ];
 
   var CFG_KEY   = 'launchpad.cfg.v4';
@@ -373,8 +403,6 @@
   var planInfo = { week:null, class:'' };
   var planHasTasks = true;
 
-  /* ---- laster config.json fra repoet: lenker som gjelder for ALLE enheter ---- */
-  /* LocalStorage-verdier (cfg.localUrls, cfg.localRes, cfg.localSource) vinner. */
   function loadConfig(){
     return fetch('config.json', { cache:'no-store' })
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -412,7 +440,6 @@
       .catch(function(){ planTasks = FALLBACK; return null; });
   }
 
-  /* status per oppgave: {status:'pending'|'approved'|'rejected', note:'', at:''} */
   var state = read(STATE_KEY, null);
   if (!state){
     state = {};
@@ -431,6 +458,31 @@
     return SUBJECTS[SUBJECTS.length - 1];
   }
   function st(id){ return state[id] ? state[id].status : 'open'; }
+
+  /* ---------- anslag: tid, trinn, nytt stoff ---------- */
+  function estimate(t){
+    var steps = Math.max(1, Number(t.steps) || 1);
+    var minutes = Math.max(5, Number(t.minutes) || 15);
+    var isNew = (t.known === 0);
+    var add = 0;
+    if (isNew) add += Math.round(minutes * 0.4);        /* nytt stoff: +40 % */
+    if (steps >= 5) add += 10;                          /* mange trinn: +10 min overhead */
+    return Math.round((minutes + add) / 5) * 5;
+  }
+  function complexityLabel(steps){
+    if (steps <= 2) return 'Enkel';
+    if (steps <= 4) return 'Middels';
+    return 'Krevende';
+  }
+  function kindLabel(t){
+    if (t.known === 0) return 'Nytt stoff';
+    return 'Kjent stoff';
+  }
+  function sortScore(t){
+    var pr = (subjectOf(t.sub).prio || 9);
+    var days = (new Date(t.due).getTime() - Date.now()) / 86400000;
+    return pr * 100 + Math.min(days, 30);   /* fagprioritet foerst, saa naermest frist */
+  }
 
   /* ---------- tid igjen ---------- */
   function timeLeft(due, now){
@@ -452,14 +504,12 @@
     return { text: Math.floor(dd) + ' d igjen', tone:'ok' };
   }
 
-  /* ---------- les høyt (valgt stemme + hastighet) ---------- */
+  /* ---------- les høyt ---------- */
   var speaking = false;
   function pickVoice(){
     if (!('speechSynthesis' in window) || !cfg.voice) return null;
     var all = window.speechSynthesis.getVoices();
-    for (var i = 0; i < all.length; i++){
-      if (all[i].voiceURI === cfg.voice) return all[i];
-    }
+    for (var i = 0; i < all.length; i++){ if (all[i].voiceURI === cfg.voice) return all[i]; }
     return null;
   }
   function speak(text){
@@ -478,8 +528,7 @@
   }
   function populateVoices(){
     if (!('speechSynthesis' in window)) return;
-    var sel = $('voiceSel');
-    if (!sel) return;
+    var sel = $('voiceSel'); if (!sel) return;
     var all = window.speechSynthesis.getVoices();
     var good = all.filter(function(v){ return /^(nb|no|en)/i.test(v.lang); });
     if (!good.length) good = all;
@@ -492,34 +541,24 @@
       sel.appendChild(o);
     });
   }
-  if ('speechSynthesis' in window){
-    window.speechSynthesis.onvoiceschanged = populateVoices;
-    populateVoices();
-  }
+  if ('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged = populateVoices; populateVoices(); }
 
   /* ---------- remote godkjenning ---------- */
   function remoteMode(){ return !!(cfg.approvalUrl && cfg.approvalKey); }
-
   function notifyParent(t, note){
     if (!remoteMode()) return false;
     var payload = {
-      key: cfg.approvalKey,
-      id: t.id,
-      title: t.title,
+      key: cfg.approvalKey, id:t.id, title:t.title,
       sub: subjectOf(t.sub).name,
-      due: new Date(t.due).toLocaleString('nb-NO'),
-      note: note || ''
+      due: new Date(t.due).toLocaleString('nb-NO'), note: note || ''
     };
     try {
-      fetch(cfg.approvalUrl, {
-        method:'POST', mode:'no-cors',
+      fetch(cfg.approvalUrl, { method:'POST', mode:'no-cors',
         headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).catch(function(){});
+        body: JSON.stringify(payload) }).catch(function(){});
       return true;
     } catch(e){ return false; }
   }
-
   function jsonp(url){
     return new Promise(function(resolve, reject){
       var name = 'lp' + Date.now() + Math.floor(Math.random() * 1000);
@@ -531,7 +570,6 @@
       document.body.appendChild(el);
     });
   }
-
   function syncApprovals(){
     if (!remoteMode()) return;
     jsonp(cfg.approvalUrl + '?action=list&key=' + encodeURIComponent(cfg.approvalKey))
@@ -556,42 +594,27 @@
   }
 
   /* ---------- snarveiboks ---------- */
-  function hostOf(url){
-    try { return new URL(url).hostname.replace(/^www\./,''); } catch(e){ return url || ''; }
-  }
   function buildResources(){
-    var box = $('resBox');
-    box.innerHTML = '';
-
+    var box = $('resBox'); box.innerHTML = '';
     if (cfg.lastUsed && cfg.lastUsed.url){
       var lt = document.createElement('a');
-      lt.className = 'tile last';
-      lt.href = cfg.lastUsed.url;
-      lt.target = '_blank';
-      lt.rel = 'noopener noreferrer';
-      lt.textContent = '↩ ' + (cfg.lastUsed.label || hostOf(cfg.lastUsed.url));
+      lt.className = 'tile last'; lt.href = cfg.lastUsed.url;
+      lt.target = '_blank'; lt.rel = 'noopener noreferrer';
+      lt.textContent = '↩ Sist';
       lt.title = 'Sist åpnet: ' + cfg.lastUsed.url;
       box.appendChild(lt);
     }
-
     RESOURCES.forEach(function(r){
-      var url = cfg.res[r.id];
-      if (!url) return;
+      var url = cfg.res[r.id]; if (!url) return;
       var a = document.createElement('a');
-      a.className = 'tile';
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
+      a.className = 'tile'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.textContent = r.name;
       box.appendChild(a);
     });
-
     if (cfg.sourceUrl){
       var src = document.createElement('a');
-      src.className = 'tile';
-      src.href = cfg.sourceUrl;
-      src.target = '_blank';
-      src.rel = 'noopener noreferrer';
+      src.className = 'tile'; src.href = cfg.sourceUrl;
+      src.target = '_blank'; src.rel = 'noopener noreferrer';
       src.textContent = '📄 Ukeplan';
       src.title = 'Original ukeplan (Word)';
       box.appendChild(src);
@@ -601,79 +624,104 @@
   /* ---------- vis ---------- */
   var visible = [];
 
-  function cardFor(t, now){
+  function taskCard(t, now){
     var s = subjectOf(t.sub);
     var el = document.createElement('article');
     el.className = 'task';
     el.style.setProperty('--c', s.color);
 
-    var r1 = document.createElement('div');
-    r1.className = 'row1';
-    var sub = document.createElement('span');
-    sub.className = 'subject';
-    sub.textContent = s.name;
+    var r1 = document.createElement('div'); r1.className = 'row1';
+    var sub = document.createElement('span'); sub.className = 'subject'; sub.textContent = s.name;
+    var r1r = document.createElement('div'); r1r.className = 'row1r';
+    if (s.prio && s.prio < 9){
+      var pr = document.createElement('span'); pr.className = 'prio';
+      pr.textContent = 'Pri ' + s.prio;
+      r1r.appendChild(pr);
+    }
     var sp = document.createElement('button');
-    sp.className = 'speak';
-    sp.type = 'button';
+    sp.className = 'speak'; sp.type = 'button';
     sp.setAttribute('aria-label', 'Les denne oppgaven høyt');
     sp.textContent = '🔊';
     sp.addEventListener('click', function(){
       var tl = timeLeft(new Date(t.due), new Date());
-      speak(t.title + '. ' + s.name + '. ' + tl.text + '. Første steg: ' + (t.first || 'Åpne lenken.'));
+      var est = estimate(t);
+      speak(t.title + '. ' + s.name + '. Ca ' + est + ' minutter. ' + tl.text +
+            '. Første steg: ' + (t.first || 'Åpne lenken.'));
     });
-    r1.appendChild(sub);
-    r1.appendChild(sp);
+    r1r.appendChild(sp);
+    r1.appendChild(sub); r1.appendChild(r1r);
 
-    var h = document.createElement('h2');
-    h.className = 'title';
-    h.textContent = t.title;
-
-    el.appendChild(r1);
-    el.appendChild(h);
+    var h = document.createElement('h2'); h.className = 'title'; h.textContent = t.title;
+    el.appendChild(r1); el.appendChild(h);
 
     if (st(t.id) === 'rejected'){
-      var ret = document.createElement('div');
-      ret.className = 'returned';
+      var ret = document.createElement('div'); ret.className = 'returned';
       ret.textContent = '↩ Sendt tilbake' + (state[t.id].note ? ': ' + state[t.id].note : '');
       el.appendChild(ret);
     }
 
+    var meta = document.createElement('div'); meta.className = 'meta';
     var tl = timeLeft(new Date(t.due), now);
-    var pill = document.createElement('span');
-    pill.className = 'pill' + (tl.tone === 'soon' ? ' soon' : '');
-    pill.textContent = (tl.tone === 'moved' ? '' : '⏱ ') + tl.text;
+    var p1 = document.createElement('span');
+    p1.className = 'chip' + (tl.tone === 'soon' ? ' soon' : '');
+    p1.textContent = (tl.tone === 'moved' ? '' : '⏱ ') + tl.text;
+    meta.appendChild(p1);
 
-    var acts = document.createElement('div');
-    acts.className = 'actions';
+    var est = estimate(t);
+    var p2 = document.createElement('span');
+    p2.className = 'chip';
+    p2.textContent = '⏳ ca ' + est + ' min';
+    meta.appendChild(p2);
 
-    var open = document.createElement('a');
-    open.className = 'open';
-    open.textContent = 'Åpne';
+    var p3 = document.createElement('span');
+    p3.className = 'chip';
+    p3.textContent = complexityLabel(t.steps) + ' · ' + (t.steps || 1) + ' steg';
+    meta.appendChild(p3);
+
+    var p4 = document.createElement('span');
+    p4.className = 'chip' + (t.known === 0 ? ' new' : '');
+    p4.textContent = kindLabel(t);
+    meta.appendChild(p4);
+    el.appendChild(meta);
+
+    var acts = document.createElement('div'); acts.className = 'actions';
+    var open = document.createElement('a'); open.className = 'open'; open.textContent = 'Åpne';
     var url = t.url || cfg.urls[s.id];
-
-    if (url){
-      open.href = url;
-      open.target = '_blank';
-      open.rel = 'noopener noreferrer';
-    } else {
+    if (url){ open.href = url; open.target = '_blank'; open.rel = 'noopener noreferrer'; }
+    else {
       open.href = '#';
       open.addEventListener('click', function(ev){
         ev.preventDefault();
-        toast('Ingen lenke for ' + s.name + ' – be en voksen åpne innstillingene');
+        toast('Ingen lenke for ' + s.name);
       });
     }
-
-    var dn = document.createElement('button');
-    dn.className = 'done';
-    dn.type = 'button';
+    var dn = document.createElement('button'); dn.className = 'done'; dn.type = 'button';
     dn.textContent = 'Ferdig';
     dn.addEventListener('click', function(){ openHandIn(t); });
-
-    acts.appendChild(open);
-    acts.appendChild(dn);
-
-    el.appendChild(pill);
+    acts.appendChild(open); acts.appendChild(dn);
     el.appendChild(acts);
+    return el;
+  }
+
+  function infoCard(t){
+    var s = subjectOf(t.sub);
+    var el = document.createElement('div');
+    el.className = 'info-card';
+    el.style.setProperty('--c', s.color);
+
+    var tt = document.createElement('div'); tt.className = 'info-title'; tt.textContent = t.title;
+    var bd = document.createElement('div'); bd.className = 'info-body';
+    bd.textContent = t.info || '';
+    el.appendChild(tt); el.appendChild(bd);
+    if (t.place){
+      var pl = document.createElement('div'); pl.className = 'info-date';
+      pl.textContent = '📍 ' + t.place;
+      el.appendChild(pl);
+    }
+    var dt = document.createElement('div'); dt.className = 'info-date';
+    dt.textContent = new Date(t.due).toLocaleDateString('nb-NO', { weekday:'long', day:'numeric', month:'long' }) +
+                     ' · ' + new Date(t.due).toLocaleTimeString('nb-NO', { hour:'2-digit', minute:'2-digit' });
+    el.appendChild(dt);
     return el;
   }
 
@@ -681,50 +729,58 @@
     var now = new Date();
     var all = allTasks();
     var doneCount = 0, pendingCount = 0;
-    var todo = [];
+    var todo = [], infos = [];
 
     all.forEach(function(t){
       var s = st(t.id);
-      if (s === 'approved') doneCount++;
-      else if (s === 'pending') pendingCount++;
-      else todo.push(t);
+      if (s === 'approved') { doneCount++; return; }
+      if (s === 'pending')  { pendingCount++; return; }
+      if (t.cat === 'info'){ infos.push(t); return; }
+      todo.push(t);
     });
 
-    todo.sort(function(a, b){ return new Date(a.due) - new Date(b.due); });
+    todo.sort(function(a, b){ return sortScore(a) - sortScore(b); });
+    infos.sort(function(a, b){ return new Date(a.due) - new Date(b.due); });
 
     var total = all.length;
     $('progressText').textContent = doneCount + ' av ' + total + ' gjort';
     $('barFill').style.width = (total ? Math.round(doneCount / total * 100) : 0) + '%';
 
     var pl = $('pendingLine');
-    if (pendingCount > 0){
-      pl.hidden = false;
-      pl.textContent = '⏳ ' + pendingCount + ' venter på godkjenning';
-    } else {
-      pl.hidden = true;
-    }
+    if (pendingCount > 0){ pl.hidden = false; pl.textContent = '⏳ ' + pendingCount + ' venter på godkjenning'; }
+    else pl.hidden = true;
 
     var dayTxt = now.toLocaleDateString(cfg.lang, { weekday:'long', day:'numeric', month:'long' });
     if (planInfo.week) dayTxt += '  ·  ukeplan uke ' + planInfo.week + (planInfo.class ? ' ' + planInfo.class : '');
     $('dayLabel').textContent = dayTxt;
 
-    visible = todo.slice(0, 3);
-    var list = $('taskList');
-    list.innerHTML = '';
-    visible.forEach(function(t){ list.appendChild(cardFor(t, now)); });
+    var feed = $('feed');
+    feed.innerHTML = '';
+    visible = [];
 
-    list.hidden = visible.length === 0;
+    /* Lekse og innleveringer: topp 3 samlet, prioritert. */
+    var show = todo.slice(0, 3);
+    if (show.length){
+      var hdl = document.createElement('div'); hdl.className = 'cat-head'; hdl.textContent = 'Lekse & innleveringer';
+      feed.appendChild(hdl);
+      show.forEach(function(t){ visible.push(t); feed.appendChild(taskCard(t, now)); });
+    }
 
-    /* Tom-melding: bare vis når det ikke finnes noen oppgaver i det hele tatt,
-       eller alt er godkjent. Mens noe venter på godkjenning sier pengelinjen det. */
-    var emptyEl = $('allDone');
+    /* Info-blokk, alltid nederst, aldri max-3. */
+    if (infos.length){
+      var sep = document.createElement('hr'); sep.className = 'cat-sep';
+      feed.appendChild(sep);
+      var ih = document.createElement('div'); ih.className = 'cat-head'; ih.textContent = 'Info';
+      feed.appendChild(ih);
+      infos.slice(0, 4).forEach(function(t){ feed.appendChild(infoCard(t)); });
+    }
+
+    $('allDone').hidden = true;
     if (visible.length === 0 && pendingCount > 0){
-      emptyEl.hidden = true;
+      /* pengelinjen sier det allerede */
     } else if (visible.length === 0 && total > 0 && planHasTasks){
-      emptyEl.hidden = false;
-      emptyEl.textContent = 'Alt er gjort og godkjent denne uka 🎉';
-    } else {
-      emptyEl.hidden = true;
+      $('allDone').hidden = false;
+      $('allDone').textContent = 'Alt er gjort og godkjent denne uka 🎉';
     }
 
     buildResources();
@@ -734,21 +790,18 @@
   var toastTimer = null;
   function toast(msg){
     var el = $('toast');
-    el.textContent = msg;
-    el.classList.add('show');
+    el.textContent = msg; el.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
   }
 
   /* ---------- lever inn ---------- */
   var handInTask = null;
-
   function openHandIn(t){
     handInTask = t;
     var remote = remoteMode();
     $('hiTask').textContent = t.title;
-    $('hiNote').value = '';
-    $('hiPin').value = '';
+    $('hiNote').value = ''; $('hiPin').value = '';
     $('hiHeading').textContent = remote ? 'Send til godkjenning' : 'Voksen godkjenner';
     $('hiHint').textContent = remote
       ? 'Skriv noen ord om hva du har gjort. En voksen får e-post og må trykke Godkjenn før oppgaven blir grønn.'
@@ -758,31 +811,25 @@
     $('handin').hidden = false;
   }
   function closeHandIn(){ $('handin').hidden = true; handInTask = null; }
-
   $('hiCancel').addEventListener('click', closeHandIn);
   $('handin').addEventListener('click', function(e){ if (e.target === $('handin')) closeHandIn(); });
-
   $('hiSend').addEventListener('click', function(){
     if (!handInTask) return;
     var t = handInTask;
     var note = $('hiNote').value.trim();
-
     if (remoteMode()){
       notifyParent(t, note);
       state[t.id] = { status:'pending', note:note, at:new Date().toISOString() };
       write(STATE_KEY, state);
-      closeHandIn();
-      render();
+      closeHandIn(); render();
       toast('Sendt til godkjenning ✓');
       return;
     }
-
     if (!cfg.pin){ toast('Be en voksen sette PIN i innstillingene'); return; }
     if ($('hiPin').value.trim() !== cfg.pin){ toast('Feil PIN'); return; }
     state[t.id] = { status:'approved', note:note, at:new Date().toISOString() };
     write(STATE_KEY, state);
-    closeHandIn();
-    render();
+    closeHandIn(); render();
     toast('Godkjent ✓');
   });
 
@@ -790,16 +837,16 @@
   $('readBtn').addEventListener('click', function(){
     if (speaking){
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      speaking = false;
-      return;
+      speaking = false; return;
     }
     if (!visible.length){ speak('Ingenting å gjøre nå.'); return; }
     var parts = ['Du har ' + visible.length + (visible.length === 1 ? ' oppgave' : ' oppgaver') + '.'];
     visible.forEach(function(t, i){
       var s = subjectOf(t.sub);
       var tl = timeLeft(new Date(t.due), new Date());
-      parts.push((i === 0 ? 'Første: ' : 'Neste: ') + s.name + '. ' + t.title + '. ' + tl.text +
-                 '. Første steg: ' + (t.first || 'Åpne lenken.'));
+      var est = estimate(t);
+      parts.push((i === 0 ? 'Første: ' : 'Neste: ') + s.name + '. ' + t.title +
+                 '. Ca ' + est + ' minutter. ' + tl.text + '. Første steg: ' + (t.first || 'Åpne lenken.'));
     });
     parts.push('Trykk Åpne for å begynne. Trykk Ferdig når du er ferdig.');
     speak(parts.join(' '));
@@ -815,6 +862,7 @@
       prompt = 'Jeg er 14 år og har dysleksi og ADHD, og jeg trenger hjelp med en lekse. ' +
                'Fag: ' + s.name + '. Oppgave: ' + t.title + '. ' +
                'Frist: ' + due.toLocaleString('nb-NO') + '. ' +
+               (t.known === 0 ? 'Dette er nytt stoff for meg. ' : '') +
                (t.first ? 'Første steg jeg har fått: ' + t.first + ' ' : '') +
                'Forklar med korte setninger og ett lite steg om gangen. ' +
                'Still meg ett spørsmål etter hvert steg. ' +
@@ -829,93 +877,68 @@
     toast('Åpner chatten. Trykk 🎤 for å snakke.');
   });
 
-  /* ---------- PIN-lås for innstillinger ---------- */
+  /* ---------- PIN ---------- */
   function requestSettings(){
     if (!cfg.pin){
-      /* Første gang: ingen PIN finnes, så den må kunne settes. */
       toast('Velg en PIN og lagre – da låses innstillingene');
-      openSheet();
-      return;
+      openSheet(); return;
     }
     $('gatePin').value = '';
     $('gate').hidden = false;
     $('gatePin').focus();
   }
-
   $('editBtn').addEventListener('click', requestSettings);
   $('gateCancel').addEventListener('click', function(){ $('gate').hidden = true; });
   $('gate').addEventListener('click', function(e){ if (e.target === $('gate')) $('gate').hidden = true; });
   $('gateOk').addEventListener('click', gateCheck);
   $('gatePin').addEventListener('keydown', function(e){ if (e.key === 'Enter') gateCheck(); });
-
   function gateCheck(){
     if ($('gatePin').value.trim() === cfg.pin){
-      $('gate').hidden = true;
-      openSheet();
-    } else {
-      toast('Feil PIN');
-    }
+      $('gate').hidden = true; openSheet();
+    } else toast('Feil PIN');
   }
 
   /* ---------- innstillinger ---------- */
   function buildLinkInputs(){
-    var box = $('linkBox');
-    box.innerHTML = '';
+    var box = $('linkBox'); box.innerHTML = '';
     SUBJECTS.forEach(function(s){
       var l = document.createElement('label');
       l.textContent = s.name;
       var i = document.createElement('input');
-      i.type = 'url';
-      i.inputMode = 'url';
-      i.placeholder = 'https://…';
+      i.type = 'url'; i.inputMode = 'url'; i.placeholder = 'https://…';
       i.value = cfg.urls[s.id] || '';
       i.dataset.sub = s.id;
-      l.appendChild(i);
-      box.appendChild(l);
+      l.appendChild(i); box.appendChild(l);
     });
   }
-
   function buildSubjectSelect(){
-    var sel = $('newSub');
-    sel.innerHTML = '';
+    var sel = $('newSub'); sel.innerHTML = '';
     SUBJECTS.forEach(function(s){
       var o = document.createElement('option');
-      o.value = s.id;
-      o.textContent = s.name;
+      o.value = s.id; o.textContent = s.name;
       sel.appendChild(o);
     });
   }
-
   function buildMine(){
-    var box = $('mine');
-    box.innerHTML = '';
+    var box = $('mine'); box.innerHTML = '';
     userTasks.forEach(function(t){
-      var row = document.createElement('div');
-      row.className = 'mine-item';
+      var row = document.createElement('div'); row.className = 'mine-item';
       var label = document.createElement('span');
       label.textContent = t.title + ' · ' + new Date(t.due).toLocaleDateString('nb-NO');
       var x = document.createElement('button');
-      x.type = 'button';
-      x.textContent = '×';
+      x.type = 'button'; x.textContent = '×';
       x.setAttribute('aria-label', 'Slett ' + t.title);
       x.addEventListener('click', function(){
         userTasks = userTasks.filter(function(u){ return u.id !== t.id; });
         write(USER_KEY, userTasks);
-        delete state[t.id];
-        write(STATE_KEY, state);
-        buildMine();
-        render();
-        toast('Slettet');
+        delete state[t.id]; write(STATE_KEY, state);
+        buildMine(); render(); toast('Slettet');
       });
-      row.appendChild(label);
-      row.appendChild(x);
-      box.appendChild(row);
+      row.appendChild(label); row.appendChild(x); box.appendChild(row);
     });
   }
-
   function openSheet(){
-    buildLinkInputs();
-    buildMine();
+    buildLinkInputs(); buildMine();
     $('resIts').value = cfg.res.itslearning || '';
     $('resTeams').value = cfg.res.teams || '';
     $('resOnenote').value = cfg.res.onenote || '';
@@ -931,14 +954,11 @@
     $('sheet').hidden = false;
   }
   function closeSheet(){ $('sheet').hidden = true; }
-
   $('closeBtn').addEventListener('click', closeSheet);
   $('sheet').addEventListener('click', function(e){ if (e.target === $('sheet')) closeSheet(); });
-
   $('rateRange').addEventListener('input', function(){
     $('rateVal').textContent = Number($('rateRange').value).toFixed(2) + '×';
   });
-
   $('saveBtn').addEventListener('click', function(){
     var inputs = document.querySelectorAll('#linkBox input');
     cfg.localUrls = {};
@@ -956,29 +976,20 @@
     });
     cfg.sourceUrl = $('resSrc').value.trim();
     cfg.localSource = !!cfg.sourceUrl;
-
     cfg.ai = $('aiInput').value.trim() || 'https://chatgpt.com/?q=';
     cfg.approvalUrl = $('apprInput').value.trim();
     cfg.approvalKey = $('keyInput').value.trim();
     cfg.pin = $('pinInput').value.trim();
     cfg.voice = $('voiceSel').value;
     cfg.rate = Number($('rateRange').value) || 0.95;
-
     write(CFG_KEY, cfg);
-    closeSheet();
-    render();
-    syncApprovals();
+    closeSheet(); render(); syncApprovals();
     toast('Lagret');
   });
-
   $('resetBtn').addEventListener('click', function(){
-    state = {};
-    write(STATE_KEY, state);
-    closeSheet();
-    render();
-    toast('Nullstilt');
+    state = {}; write(STATE_KEY, state);
+    closeSheet(); render(); toast('Nullstilt');
   });
-
   $('addBtn').addEventListener('click', function(){
     var title = $('newTitle').value.trim();
     var date = $('newDate').value;
@@ -986,26 +997,25 @@
     if (!title || !date){ toast('Skriv tittel og dato'); return; }
     var t = {
       id: 'u' + Date.now(),
+      cat: $('newCat').value,
       sub: $('newSub').value,
       title: title,
       due: date + 'T' + time,
+      steps: Math.max(1, Number($('newSteps').value) || 3),
+      minutes: Math.max(5, Number($('newMinutes').value) || 30),
+      known: $('newKnown').checked ? 0 : 1,
       first: 'Åpne ' + subjectOf($('newSub').value).name + ' og finn oppgaven.'
     };
     userTasks.push(t);
     write(USER_KEY, userTasks);
-    $('newTitle').value = '';
-    $('newDate').value = '';
-    buildMine();
-    render();
-    toast('Lagt til');
+    $('newTitle').value = ''; $('newDate').value = '';
+    buildMine(); render(); toast('Lagt til');
   });
 
   /* ---------- start ---------- */
   buildSubjectSelect();
   render();
-  loadConfig()
-    .then(loadPlan)
-    .then(function(){ render(); syncApprovals(); });
+  loadConfig().then(loadPlan).then(function(){ render(); syncApprovals(); });
   syncApprovals();
   setInterval(function(){ render(); }, 30000);
   setInterval(function(){ syncApprovals(); }, 60000);
