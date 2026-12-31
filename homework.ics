@@ -1,0 +1,209 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lekse//Ukeplan//NO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Lekse
+BEGIN:VEVENT
+UID:engelsk-2026-12-14@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20261214T0830
+DTEND:20261214T0900
+SUMMARY:Engelsk – Presentasjon av engelspråklig land i liten gruppe (i 
+ K&H-økten …
+DESCRIPTION:Fag: Engelsk\nFørste steg: Åpne Engelsk og sjekk hva som ska
+ l leveres.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Presentasjon av engelspråklig land i liten gruppe (i K&H-økt
+ en …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Presentasjon av engelspråklig land i liten gruppe (i K&H-økt
+ en …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kro-2026-12-14@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20261214T0830
+DTEND:20261214T0900
+SUMMARY:Kroppsøving – På tirsdag så har Tom avspasering
+DESCRIPTION:Fag: Kroppsøving\nFørste steg: Åpne KRØ og finn oppgaven.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:På tirsdag så har Tom avspasering
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:På tirsdag så har Tom avspasering
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:norsk-2026-12-14@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20261214T0830
+DTEND:20261214T0900
+SUMMARY:Norsk – Innspilling og levering av presentasjon (for alle som ik
+ ke …
+DESCRIPTION:Fag: Norsk\nFørste steg: Åpne Norsk og sjekk hva som skal le
+ veres.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Innspilling og levering av presentasjon (for alle som ikke …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Innspilling og levering av presentasjon (for alle som ikke …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kh-2026-12-15@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20261215T0830
+DTEND:20261215T0900
+SUMMARY:Kunst og håndverk – Innlevering av powerpoint til sashiko-oppga
+ ven
+DESCRIPTION:Fag: Kunst og håndverk\nFørste steg: Åpne K&H og sjekk hva 
+ som skal leveres.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Innlevering av powerpoint til sashiko-oppgaven
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Innlevering av powerpoint til sashiko-oppgaven
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:norsk-2026-12-16@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20261216T0830
+DTEND:20261216T0900
+SUMMARY:Norsk – Dersom du ikke har spilt inn din analyse av …
+DESCRIPTION:Fag: Norsk\nFørste steg: Åpne Norsk og finn oppgaven.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Dersom du ikke har spilt inn din analyse av …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Dersom du ikke har spilt inn din analyse av …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:samfunn-2026-12-16@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20261216T0830
+DTEND:20261216T0900
+SUMMARY:Samfunnsfag – Fremføringer
+DESCRIPTION:Fag: Samfunnsfag\nFørste steg: Åpne Samfunnsfag og sjekk hva
+  som skal leveres.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Fremføringer
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Fremføringer
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:matematikk-2026-12-17@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20261217T0830
+DTEND:20261217T0900
+SUMMARY:Matematikk – Oppgave 3.12-3.14 s.104-105 i matemagisk
+DESCRIPTION:Fag: Matematikk\nFørste steg: Åpne Matematikk og finn oppgav
+ en.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Oppgave 3.12-3.14 s.104-105 i matemagisk
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Oppgave 3.12-3.14 s.104-105 i matemagisk
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:naturfag-2026-12-17@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20261217T0830
+DTEND:20261217T0900
+SUMMARY:Naturfag – Les side 94-96\, gjør oppsummeringsoppgaver på s.96
+DESCRIPTION:Fag: Naturfag\nFørste steg: Åpne Naturfag og finn oppgaven.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Les side 94-96\, gjør oppsummeringsoppgaver på s.96
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Les side 94-96\, gjør oppsummeringsoppgaver på s.96
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:krle-2027-01-05@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20270105T0830
+DTEND:20270105T0900
+SUMMARY:KRLE – Fremføringer (i norskøkta)
+DESCRIPTION:Fag: KRLE\nFørste steg: Åpne KRLE og sjekk hva som skal leve
+ res.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Fremføringer (i norskøkta)
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Fremføringer (i norskøkta)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:naturfag-2027-01-07@lekse
+DTSTAMP:20261231T102545Z
+DTSTART:20270107T0830
+DTEND:20270107T0900
+SUMMARY:Naturfag – Muntlig gruppepresentasjon
+DESCRIPTION:Fag: Naturfag\nFørste steg: Åpne Naturfag og sjekk hva som s
+ kal leveres.
+CATEGORIES:LEKSE
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Muntlig gruppepresentasjon
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Muntlig gruppepresentasjon
+END:VALARM
+END:VEVENT
+END:VCALENDAR

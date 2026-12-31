@@ -6,67 +6,74 @@
   "source": "8E uke 51.docx",
   "tasks": [
     {
-      "id": "norsk-2026-12-14",
-      "sub": "norsk",
-      "title": "Spill inn analyse av egen tekst",
-      "due": "2026-12-14T08:30",
-      "first": "Åpne Norsk og sjekk at innspillingen er levert."
-    },
-    {
       "id": "engelsk-2026-12-14",
       "sub": "engelsk",
-      "title": "Presenter ditt engelskspråklige land",
+      "title": "Presentasjon av engelspråklig land i liten gruppe (i K&H-økten …",
       "due": "2026-12-14T08:30",
-      "first": "Finn gruppa di i ukeplanen: mandag eller onsdag?"
+      "first": "Åpne Engelsk og sjekk hva som skal leveres."
+    },
+    {
+      "id": "kro-2026-12-14",
+      "sub": "kro",
+      "title": "På tirsdag så har Tom avspasering",
+      "due": "2026-12-14T08:30",
+      "first": "Åpne KRØ og finn oppgaven."
+    },
+    {
+      "id": "norsk-2026-12-14",
+      "sub": "norsk",
+      "title": "Innspilling og levering av presentasjon (for alle som ikke …",
+      "due": "2026-12-14T08:30",
+      "first": "Åpne Norsk og sjekk hva som skal leveres."
     },
     {
       "id": "kh-2026-12-15",
       "sub": "kh",
-      "title": "Lever PowerPoint om sashiko",
+      "title": "Innlevering av powerpoint til sashiko-oppgaven",
       "due": "2026-12-15T08:30",
-      "first": "Åpne PowerPointen og last den opp i Teams."
+      "first": "Åpne K&H og sjekk hva som skal leveres."
     },
     {
       "id": "norsk-2026-12-16",
       "sub": "norsk",
-      "title": "Tegneserie om den franske revolusjon",
+      "title": "Dersom du ikke har spilt inn din analyse av …",
       "due": "2026-12-16T08:30",
-      "first": "Finn fram tegneserien og se hva som mangler."
+      "first": "Åpne Norsk og finn oppgaven."
     },
     {
       "id": "samfunn-2026-12-16",
       "sub": "samfunn",
-      "title": "Fremfør miniprosjekt om en hendelse",
+      "title": "Fremføringer",
       "due": "2026-12-16T08:30",
-      "first": "Åpne miniprosjektet og les det høyt én gang."
+      "first": "Åpne Samfunnsfag og sjekk hva som skal leveres."
     },
     {
       "id": "matematikk-2026-12-17",
       "sub": "matematikk",
-      "title": "Oppgave 3.12–3.14, side 104–105",
+      "title": "Oppgave 3.12-3.14 s.104-105 i matemagisk",
       "due": "2026-12-17T08:30",
-      "first": "Åpne Matemagisk på side 104 og les oppgave 3.12."
+      "first": "Åpne Matematikk og finn oppgaven."
     },
     {
       "id": "naturfag-2026-12-17",
       "sub": "naturfag",
-      "title": "Les side 94–96, gjør oppgaver",
+      "title": "Les side 94-96, gjør oppsummeringsoppgaver på s.96",
       "due": "2026-12-17T08:30",
-      "first": "Åpne boka på side 94 og les første avsnitt høyt."
+      "first": "Åpne Naturfag og finn oppgaven."
     },
     {
       "id": "krle-2027-01-05",
       "sub": "krle",
-      "title": "Fremføring i norskøkta",
+      "title": "Fremføringer (i norskøkta)",
       "due": "2027-01-05T08:30",
-      "first": "Les gjennom det du skal fremføre, én gang høyt."
+      "first": "Åpne KRLE og sjekk hva som skal leveres."
     },
     {
       "id": "naturfag-2027-01-07",
       "sub": "naturfag",
       "title": "Muntlig gruppepresentasjon",
       "due": "2027-01-07T08:30",
-      "first": "Avtal med gruppa når dere skal øve."
+      "first": "Åpne Naturfag og sjekk hva som skal leveres."
     }
   ]
 }
