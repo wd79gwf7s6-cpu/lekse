@@ -5,90 +5,148 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 X-WR-CALNAME:Lekse
 BEGIN:VEVENT
-UID:homework-matematikk-2026-11-30@lekse
-DTSTAMP:20261231T115053Z
-DTSTART:20261130T0830
-DTEND:20261130T0900
-SUMMARY:Matematikk – Bruk øveprøven aktivt og repeter temaer/verktøy 
- som vi har …
-DESCRIPTION:Første steg: Åpne Matematikk og finn oppgaven.\nAnslag: ca 4
- 5 min
-CATEGORIES:HOMEWORK
-BEGIN:VALARM
-TRIGGER:-PT1440M
-ACTION:DISPLAY
-DESCRIPTION:Bruk øveprøven aktivt og repeter temaer/verktøy som vi har 
- …
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT60M
-ACTION:DISPLAY
-DESCRIPTION:Bruk øveprøven aktivt og repeter temaer/verktøy som vi har 
- …
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:homework-samfunn-2026-12-01@lekse
-DTSTAMP:20261231T115053Z
-DTSTART:20261201T0830
-DTEND:20261201T0900
-SUMMARY:Samfunnsfag – Hvis du har tatt med tegneserien din hjem\, må 
- …
-DESCRIPTION:Første steg: Åpne Samfunnsfag og finn oppgaven.\nAnslag: ca 
- 80 min
-CATEGORIES:HOMEWORK
-BEGIN:VALARM
-TRIGGER:-PT1440M
-ACTION:DISPLAY
-DESCRIPTION:Hvis du har tatt med tegneserien din hjem\, må …
-END:VALARM
-BEGIN:VALARM
-TRIGGER:-PT60M
-ACTION:DISPLAY
-DESCRIPTION:Hvis du har tatt med tegneserien din hjem\, må …
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:homework-engelsk-2026-12-02@lekse
-DTSTAMP:20261231T115053Z
-DTSTART:20261202T0830
-DTEND:20261202T0900
-SUMMARY:Engelsk – Tips til hvordan du kan forberede deg til engelsk …
-DESCRIPTION:Første steg: Åpne Engelsk og finn oppgaven.\nAnslag: ca 35 m
+UID:homework-engelsk-2027-12-20@lekse
+DTSTAMP:20270101T084559Z
+DTSTART:20271220T0830
+DTEND:20271220T0900
+SUMMARY:Engelsk – Mandag presenterer tre grupper om sitt engelskspråkli
+ ge land i …
+DESCRIPTION:Første steg: Åpne Engelsk og finn oppgaven.\nAnslag: ca 45 m
  in
 CATEGORIES:HOMEWORK
 BEGIN:VALARM
 TRIGGER:-PT1440M
 ACTION:DISPLAY
-DESCRIPTION:Tips til hvordan du kan forberede deg til engelsk …
+DESCRIPTION:Mandag presenterer tre grupper om sitt engelskspråklige land 
+ i …
 END:VALARM
 BEGIN:VALARM
 TRIGGER:-PT60M
 ACTION:DISPLAY
-DESCRIPTION:Tips til hvordan du kan forberede deg til engelsk …
+DESCRIPTION:Mandag presenterer tre grupper om sitt engelskspråklige land 
+ i …
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:homework-naturfag-2026-12-04@lekse
-DTSTAMP:20261231T115053Z
-DTSTART:20261204T0830
-DTEND:20261204T0900
-SUMMARY:Naturfag – Egenvurderingsmal deles med elevene på mandag og ege
- nvurdering må …
-DESCRIPTION:Første steg: Åpne Naturfag og finn oppgaven.\nAnslag: ca 20 
+UID:homework-kro-2027-12-20@lekse
+DTSTAMP:20270101T084559Z
+DTSTART:20271220T0830
+DTEND:20271220T0900
+SUMMARY:Kroppsøving – På tirsdag så har Tom avspasering
+DESCRIPTION:Første steg: Åpne KRØ og finn oppgaven.\nAnslag: ca 20 min
+CATEGORIES:HOMEWORK
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:På tirsdag så har Tom avspasering
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:På tirsdag så har Tom avspasering
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:homework-kh-2027-12-21@lekse
+DTSTAMP:20270101T084559Z
+DTSTART:20271221T0830
+DTEND:20271221T0900
+SUMMARY:Kunst og håndverk – Mandag får dere hele økten til å jobbe m
+ ed …
+DESCRIPTION:Første steg: Åpne Kunst og håndverk og finn oppgaven.\nAnsl
+ ag: ca 60 min
+CATEGORIES:HOMEWORK
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Mandag får dere hele økten til å jobbe med …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Mandag får dere hele økten til å jobbe med …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:homework-norsk-2027-12-22@lekse
+DTSTAMP:20270101T084559Z
+DTSTART:20271222T0830
+DTEND:20271222T0900
+SUMMARY:Norsk – Dersom du ikke har spilt inn din analyse av …
+DESCRIPTION:Første steg: Åpne Norsk og finn oppgaven.\nAnslag: ca 80 min
+CATEGORIES:HOMEWORK
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Dersom du ikke har spilt inn din analyse av …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Dersom du ikke har spilt inn din analyse av …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:homework-samfunn-2027-12-22@lekse
+DTSTAMP:20270101T084559Z
+DTSTART:20271222T0830
+DTEND:20271222T0900
+SUMMARY:Samfunnsfag – Forbered deg til å fremføre miniprosjektet om he
+ ndelsen du …
+DESCRIPTION:Første steg: Åpne Samfunnsfag og finn oppgaven.\nAnslag: ca 
+ 35 min
+CATEGORIES:HOMEWORK
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Forbered deg til å fremføre miniprosjektet om hendelsen du 
+ …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Forbered deg til å fremføre miniprosjektet om hendelsen du 
+ …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:homework-matematikk-2027-12-23@lekse
+DTSTAMP:20270101T084559Z
+DTSTART:20271223T0830
+DTEND:20271223T0900
+SUMMARY:Matematikk – Oppgave 3.12-3.14 s.104-105 i matemagisk
+DESCRIPTION:Første steg: Åpne Matematikk og finn oppgaven.\nAnslag: ca 3
+ 5 min
+CATEGORIES:HOMEWORK
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Oppgave 3.12-3.14 s.104-105 i matemagisk
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Oppgave 3.12-3.14 s.104-105 i matemagisk
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:homework-naturfag-2027-12-23@lekse
+DTSTAMP:20270101T084559Z
+DTSTART:20271223T0830
+DTEND:20271223T0900
+SUMMARY:Naturfag – Les side 94-96\, gjør oppsummeringsoppgaver på s.96
+DESCRIPTION:Første steg: Åpne Naturfag og finn oppgaven.\nAnslag: ca 35 
  min
 CATEGORIES:HOMEWORK
 BEGIN:VALARM
 TRIGGER:-PT1440M
 ACTION:DISPLAY
-DESCRIPTION:Egenvurderingsmal deles med elevene på mandag og egenvurderin
- g må …
+DESCRIPTION:Les side 94-96\, gjør oppsummeringsoppgaver på s.96
 END:VALARM
 BEGIN:VALARM
 TRIGGER:-PT60M
 ACTION:DISPLAY
-DESCRIPTION:Egenvurderingsmal deles med elevene på mandag og egenvurderin
- g må …
+DESCRIPTION:Les side 94-96\, gjør oppsummeringsoppgaver på s.96
 END:VALARM
 END:VEVENT
 END:VCALENDAR
