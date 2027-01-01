@@ -10,15 +10,19 @@ Skriver to filer:
   tasks.json     - oppgavene til lekse-appen
   homework.ics   - samme frister som kalenderhendelser (med paaminnelse)
 
-Nytt siden forrige versjon:
-  * "content"  - hele celleteksten fra ukeplanen (ikke avkortet).
-                 Appen viser den i oppgaveboblen, og lager sjekkliste av den.
-  * "res"      - hvor innholdet ligger: itslearning | teams | onenote | tibi
-                 Utledes av ord i teksten ("It's learning", "Teams", "OneNote",
-                 "Tibi", "boka", sidehenvisning, oppgavenummer).
-                 Standard hvis teksten ikke sier noe: teams - for alle fag.
-  * "monday"   - mandagen i uken, sa appen vet hvilken uke som skal vises.
-  * "checks"   - valgfri liste med steg (tom = appen utleder fra content).
+Rettet siden forrige versjon:
+  * Innleverings-tabellen ble aldri funnet: overskriften
+    "Innleveringer og vurderingssituasjoner" star i en celle UTENFOR den
+    innerste tabellen, mens koden krevde at ordet stod i selve tabellen.
+    Na: en tabell hvis forste rad er "Dato | Fag | ..." er innleveringer.
+  * Info-linene ble aldri funnet: hele dokumentet ligger inne i en
+    layout-tabell, og koden lette bare i tekst utenfor tabeller.
+    Na: alle avsnitt i dokumentrekkefolge, mellom "Info til eleven og
+    hjemmet" og neste overskrift.
+  * Samme oppgave kunne dukke opp bade som innlevering og som lekse.
+    Na: innleveringsraden vinner, og far den fyldigere teksten fra
+    hjemmearbeid-raden hvis den er lenger.
+  * "res" (hvor innholdet ligger) default er teams for alle fag.
 """
 
 import argparse
@@ -96,6 +100,11 @@ def clean(text):
 
 
 def read_doc(path):
+    """Returnerer (hele teksten, alle tabeller, alle avsnitt i rekkefolge).
+
+    all_paras tar med avsnitt inne i tabellceller også - hele ukeplanen
+    ligger nemlig i en layout-tabell, sa tekst utenfor tabeller er nesten tom.
+    """
     with zipfile.ZipFile(path) as z:
         xml = z.read("word/document.xml")
     root = ET.fromstring(xml)
@@ -116,19 +125,15 @@ def read_doc(path):
             rows.append(row)
         tables.append(rows)
 
-    body_paras = []
-    body = root.find(qn("body"))
-    for child in body:
-        if child.tag == qn("tbl"):
-            continue
-        for p in child.iter(qn("p")):
-            txt = "".join(t.text or "" for t in p.iter(qn("t")))
-            txt = clean(txt)
-            if txt:
-                body_paras.append(txt)
+    all_paras = []
+    for p in root.iter(qn("p")):
+        txt = "".join(t.text or "" for t in p.iter(qn("t")))
+        txt = clean(txt)
+        if txt:
+            all_paras.append(txt)
 
     full_text = "".join(t.text or "" for t in root.iter(qn("t")))
-    return full_text, tables, body_paras
+    return full_text, tables, all_paras
 
 
 def subject_id(name):
@@ -292,6 +297,7 @@ def build(path, year, default_time):
     monday = monday_of_week(year, week)
     tasks = []
     used_keys = set()
+    delivery_by = {}   # (fag, dato) -> oppgaven fra innleveringstabellen
 
     def add(cat, sub, title, d, first, extra=None, content="", res=""):
         if not title or not d:
@@ -299,6 +305,24 @@ def build(path, year, default_time):
         key = (cat, sub, d.isoformat())
         if key in used_keys:
             return
+
+        # Samme fag og samme dag finnes allerede som innlevering?
+        # Da er det samme oppgave - oppdater innleveringen med den fyldigere teksten.
+        if cat == "homework":
+            d_task = delivery_by.get((sub, d.isoformat()))
+            if d_task is not None:
+                if len(content) > len(d_task.get("content") or ""):
+                    d_task["content"] = content
+                    if title:
+                        d_task["title"] = title
+                    for k in ("steps", "minutes", "known", "checks"):
+                        if extra and k in extra:
+                            d_task[k] = extra[k]
+            #    uansett: ikke lag en lekse-rad i tillegg
+                if res:
+                    d_task["res"] = res
+                return
+
         used_keys.add(key)
         t = {
             "id": "%s-%s-%s" % (cat, sub, d.isoformat()),
@@ -313,35 +337,44 @@ def build(path, year, default_time):
         if extra:
             t.update(extra)
         tasks.append(t)
+        if cat == "deliveries":
+            delivery_by[(sub, d.isoformat())] = t
 
     # 1) Innleveringer og vurderingssituasjoner
+    # Tabellen har forste rad "Dato | Fag | Info". Overskriften
+    # "Innleveringer og vurderingssituasjoner" star i en egen celle utenfor,
+    # sa vi kjenner tabellen igjen pa forste rad.
     for table in tables:
-        for row in table[:1]:
-            flat = squeeze(" ".join(row)).lower()
-            if "dato" in flat and ("innlevering" in flat or "vurdering" in flat):
-                for r in table[1:]:
-                    if len(r) < 3:
-                        continue
-                    if is_skip(r[1]) or is_skip(r[2]):
-                        continue
-                    d = first_date_in(r[0], monday)
-                    sub = subject_id(r[1])
-                    body = r[2]
-                    steps, minutes, known = estimate_for(short_title(body), body)
-                    extra = {
-                        "steps": steps,
-                        "minutes": minutes,
-                        "known": known,
-                    }
-                    tt = parse_time_time(r[0])
-                    if tt:
-                        extra["due"] = "%sT%s" % (d.isoformat(), tt)
-                    checks = make_checks(body)
-                    if checks:
-                        extra["checks"] = checks
-                    add("deliveries", sub, short_title(body), d,
-                        "Åpne %s og sjekk hva som skal leveres." % r[1].strip(),
-                        extra, content=body, res=detect_res(body, sub))
+        if not table or len(table[0]) < 3:
+            continue
+        head = squeeze(" ".join(table[0])).lower()
+        if not (head.startswith("dato") and "fag" in head):
+            continue
+        for r in table[1:]:
+            if len(r) < 3:
+                continue
+            if is_skip(r[1]) or is_skip(r[2]):
+                continue
+            d = first_date_in(r[0], monday)
+            if d is None:
+                continue
+            sub = subject_id(r[1])
+            body = r[2]
+            steps, minutes, known = estimate_for(short_title(body), body)
+            extra = {
+                "steps": steps,
+                "minutes": minutes,
+                "known": known,
+            }
+            tt = parse_time_time(r[0])
+            if tt:
+                extra["due"] = "%sT%s" % (d.isoformat(), tt)
+            checks = make_checks(body)
+            if checks:
+                extra["checks"] = checks
+            add("deliveries", sub, short_title(body), d,
+                "Åpne %s og sjekk hva som skal leveres." % r[1].strip(),
+                extra, content=body, res=detect_res(body, sub))
 
     # 2) Hjemmearbeid-tabellen
     for table in tables:
@@ -382,6 +415,8 @@ def build(path, year, default_time):
             d = first_date_in(due_txt, monday)
             if d is None:
                 d = first_date_in(fag + " " + hw, monday)
+            if d is None:
+                continue
             sub = subject_id(fag)
             body = hw
             steps, minutes, known = estimate_for(short_title(body), body)
@@ -394,18 +429,21 @@ def build(path, year, default_time):
                 extra, content=body, res=detect_res(body + " " + info_txt, sub))
 
     # 3) Info til eleven og hjemmet
+    # Alle avsnitt i dokumentrekkefolge (ogsa de inne i tabellceller),
+    # fra og med "Info til eleven og hjemmet" til neste overskrift.
     info_lines = []
     collect = False
     for p in paras:
         flat = squeeze(p).lower()
-        if "infotileleven" in flat or "infoeleven" in flat or "infotilhemmet" in flat:
-            collect = True
+        if not collect:
+            if "infotileleven" in flat or "infotilhemmet" in flat:
+                collect = True
             continue
-        if collect and ("kontaktlærer" in flat or "kontaktlarer" in flat):
-            collect = False
-            continue
-        if collect:
-            info_lines.append(p)
+        if ("innlevering" in flat and "vurdering" in flat) \
+                or flat.startswith("husk") \
+                or "kontaktlærer" in flat or "kontaktlarer" in flat:
+            break
+        info_lines.append(p)
 
     for line in info_lines:
         if is_skip(line):
@@ -504,8 +542,15 @@ def print_summary(plan, ics_path):
     if not plan["tasks"]:
         print("Ingen oppgaver funnet. Sjekk at dokumentet har tabellen 'Hjemmearbeid'.")
         return
+
+    cats = {}
     for t in plan["tasks"]:
-        cat = t.get("cat", "homework")[:4]
+        cats[t.get("cat", "homework")] = cats.get(t.get("cat", "homework"), 0) + 1
+    print("Kategorier: " + ", ".join("%s=%d" % (k, v) for k, v in sorted(cats.items())))
+    print("-" * 90)
+
+    for t in plan["tasks"]:
+        cat = t.get("cat", "homework")[:5]
         est = t.get("minutes", "")
         st = t.get("steps", "")
         kn = "NY" if t.get("known") == 0 else "  "
