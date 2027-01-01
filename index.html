@@ -3,754 +3,2041 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fbf9f7">
 <title>Lekse</title>
 <style>
   :root{
-    --ink:#1c1b22; --mut:#6b6879; --bg:#f4f2fa; --card:#ffffff; --line:#e6e2f0;
-    --acc:#6d4aff; --accsoft:#efeaff; --good:#1a8f5c; --warn:#b45309; --bad:#c23b3b;
+    --ink:#15171c; --muted:#5a5f68; --line:#e7e4df; --bg:#fbf9f7; --card:#ffffff;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html{font-size:17px;}
-  body{margin:0; background:var(--bg); color:var(--ink);
-       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-       line-height:1.55;}
-  button{font:inherit; cursor:pointer;}
-  header{position:sticky; top:0; z-index:20; background:var(--acc); color:#fff;
-         padding:.7rem .9rem .55rem;}
-  header .row1{display:flex; align-items:center; gap:.6rem;}
-  header h1{font-size:1.15rem; margin:0; flex:1; font-weight:700;}
-  header .sub{font-size:.8rem; opacity:.85; margin-top:.1rem;}
-  .iconbtn{background:rgba(255,255,255,.18); border:none; color:#fff; border-radius:.7rem;
-           padding:.42rem .6rem; font-size:.95rem;}
-  #prog{height:6px; background:rgba(255,255,255,.25); border-radius:99px; margin-top:.5rem; overflow:hidden;}
-  #progFill{height:100%; background:#fff; width:0%; transition:width .4s;}
-  #progTxt{font-size:.72rem; opacity:.85; margin-top:.25rem;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--font);
+    letter-spacing:.015em; -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent;
+  }
+  .app{
+    max-width:520px; margin:0 auto; min-height:100dvh;
+    display:flex; flex-direction:column; gap:12px;
+    padding:14px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  header{display:flex; flex-direction:column; gap:7px}
+  .day{font-size:.95rem; font-weight:600; color:var(--muted); text-transform:capitalize}
+  .progress{display:flex; align-items:center; gap:10px}
+  #progressText{font-size:1.05rem; font-weight:800; white-space:nowrap}
+  .bar{flex:1; height:10px; border-radius:99px; background:#ebe8e3; overflow:hidden}
+  .bar i{display:block; height:100%; width:0; background:#2f8f6b; border-radius:99px; transition:width .35s ease}
+  .pending{font-size:.85rem; font-weight:600; color:var(--muted)}
+  .pending[hidden]{display:none}
 
-  /* varsler-chip */
-  #varsler{display:none; gap:.5rem; align-items:center; margin:.7rem .8rem 0;
-           background:#fff7e0; border:1px solid #eadfae; border-radius:.9rem;
-           padding:.6rem .8rem; font-size:.9rem;}
-  #varsler button{background:var(--acc); color:#fff; border:none; border-radius:.6rem;
-                  padding:.35rem .7rem; font-size:.85rem;}
-  #varsler .x{background:none; color:var(--mut); font-size:1rem; padding:.2rem .4rem;}
+  /* ---------- varsler-chip (Itslearning) ---------- */
+  #varslerBar{
+    display:flex; gap:8px; align-items:center;
+    background:#fff7e0; border:1px solid #eadfae; border-radius:12px;
+    padding:10px 12px; font-size:.85rem; font-weight:600;
+  }
+  #varslerBar[hidden]{display:none}
+  #varslerBar button{
+    border:0; border-radius:8px; padding:6px 10px; font-size:.8rem; font-weight:700;
+    background:#15171c; color:#fff; cursor:pointer; white-space:nowrap;
+  }
+  #varslerBar .vx{background:none; color:#8b9099; font-size:1rem; padding:0 2px}
 
-  nav#tabs{display:flex; gap:.4rem; overflow-x:auto; padding:.65rem .8rem .2rem;
-           scrollbar-width:none;}
-  nav#tabs::-webkit-scrollbar{display:none;}
-  nav#tabs button{flex:0 0 auto; border:none; background:#e9e5f5; color:var(--mut);
-                  border-radius:99px; padding:.45rem .95rem; font-size:.9rem; font-weight:600;}
-  nav#tabs button.on{background:var(--acc); color:#fff;}
-  nav#tabs .cnt{opacity:.75; font-weight:500; margin-left:.2rem; font-size:.8em;}
+  /* ---------- faner ---------- */
+  .tabs{
+    display:flex; gap:8px; overflow-x:auto; padding:2px 0 4px;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:none; padding:9px 15px; border-radius:99px; border:1.5px solid var(--line);
+    background:#fff; font-weight:700; font-size:.9rem; color:#4a4f58; cursor:pointer;
+  }
+  .tab.on{background:#15171c; color:#fff; border-color:#15171c}
 
-  main{padding:.7rem .8rem calc(1.2rem + env(safe-area-inset-bottom));}
-  section.tab{display:none;}
-  section.tab.on{display:block;}
-  h2.small{font-size:.85rem; color:var(--mut); text-transform:uppercase;
-           letter-spacing:.06em; margin:1rem 0 .45rem;}
+  .cat-head{
+    font-size:.72rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+    color:#a2a8b0; margin:6px 0 -4px; padding-left:2px;
+  }
+  .cat-sep{border:0; border-top:1px dashed var(--line); margin:8px 0 2px}
 
-  .card{background:var(--card); border:1px solid var(--line); border-radius:1.1rem;
-        padding:.85rem .95rem; margin-bottom:.7rem; box-shadow:0 1px 2px rgba(40,30,90,.05);}
-  .card.done{opacity:.55;}
-  .card h3{margin:0; font-size:1.02rem; line-height:1.35; cursor:pointer;}
-  .chip{display:inline-block; background:#f0eef7; color:#4d4a5c; border-radius:99px;
-        padding:.14rem .55rem; font-size:.74rem; margin:.45rem .3rem 0 0; white-space:nowrap;}
-  .chip.res{background:#e5f4ec; color:#186a44; font-weight:600;}
-  .chip.tell{background:#fdf0e0; color:#8a4b06; font-weight:600;}
-  .chips{margin-top:.1rem;}
-  .bgrid{display:flex; gap:.45rem; margin-top:.55rem; flex-wrap:wrap;}
-  .btn{border:none; border-radius:.8rem; padding:.55rem .9rem; font-size:.9rem; font-weight:600;}
-  .btn.acc{background:var(--acc); color:#fff;}
-  .btn.sec{background:#eeeaf8; color:#3d3568;}
-  .btn.big{width:100%; padding:.8rem; font-size:1rem;}
-  .btn.gh{background:none; border:1px solid var(--line); color:var(--mut);}
+  /* ---------- sekkekort ---------- */
+  .pack{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:12px 14px; display:flex; flex-direction:column; gap:8px;
+  }
+  .pack-head{font-size:.95rem; font-weight:800}
+  .pack-head small{font-weight:600; color:var(--muted)}
+  .pack-item{display:flex; align-items:center; gap:10px; font-size:.95rem; font-weight:600}
+  .pack-item input{width:22px; height:22px; accent-color:#2f8f6b; flex:none}
+  .pack-item .dot{width:10px; height:10px; border-radius:99px; flex:none}
+  .pack-note{font-size:.8rem; color:var(--muted); line-height:1.4}
 
-  /* bubble */
-  #shade{position:fixed; inset:0; background:rgba(20,15,40,.45); z-index:40; display:none;}
-  #bubble{position:fixed; left:0; right:0; bottom:0; z-index:50; background:#fff;
-          border-radius:1.3rem 1.3rem 0 0; max-height:88vh; overflow-y:auto;
-          padding:1rem 1rem calc(1.2rem + env(safe-area-inset-bottom)); display:none;}
-  #bubble .grab{width:38px; height:5px; background:var(--line); border-radius:99px; margin:0 auto .7rem;}
-  #bubble h3{font-size:1.15rem; margin:.2rem 0 .2rem;}
-  #bubble .cont{white-space:pre-wrap; background:#f7f5fc; border-radius:.8rem;
-                padding:.7rem .8rem; font-size:.95rem; margin:.7rem 0;}
-  .check{display:flex; gap:.6rem; align-items:flex-start; padding:.5rem .2rem;
-         border-bottom:1px solid var(--line); font-size:.93rem;}
-  .check:last-child{border-bottom:none;}
-  .check input{width:1.25rem; height:1.25rem; margin-top:.15rem; accent-color:var(--acc);}
-  .check.s{ text-decoration:line-through; color:var(--mut);}
-  #ckProg{font-size:.8rem; color:var(--mut); margin:.4rem 0;}
-  .tools{background:#eef6f1; border:1px solid #d5e8dc; border-radius:.8rem;
-         padding:.6rem .75rem; font-size:.87rem; margin:.6rem 0;}
-  .tools div{padding:.18rem 0;}
-  .pendingTag{display:inline-block; background:#fdf0e0; color:#8a4b06;
-              border-radius:99px; padding:.15rem .6rem; font-size:.78rem; font-weight:600;}
+  .tasks{flex:1; display:flex; flex-direction:column; gap:12px}
+  .task{
+    position:relative; background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:13px 14px 14px 19px;
+    display:flex; flex-direction:column; gap:9px;
+    min-height:140px; overflow:hidden;
+  }
+  .task::before{content:""; position:absolute; left:0; top:0; bottom:0; width:7px; background:var(--c)}
+  .row1{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .subject{font-size:.78rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--c)}
+  .row1r{display:flex; align-items:center; gap:6px}
+  .prio{
+    font-size:.72rem; font-weight:800; padding:3px 8px; border-radius:99px;
+    background:#eceae6; color:#5a5f68; white-space:nowrap;
+  }
+  .speak{
+    border:0; background:none; font-size:1.05rem; line-height:1;
+    color:var(--muted); padding:4px 2px; margin:-4px -2px -4px 0; cursor:pointer;
+  }
+  .title{
+    margin:0; font-size:1.14rem; line-height:1.3; font-weight:700; cursor:pointer;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .returned{
+    font-size:.86rem; font-weight:600; color:#8a4b12; line-height:1.35;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .meta{display:flex; flex-wrap:wrap; gap:6px}
+  .chip{
+    font-size:.8rem; font-weight:600; padding:3px 9px; border-radius:99px;
+    background:#f3f0ec; color:#4a4f58; white-space:nowrap;
+  }
+  .chip.soon{background:#fdf1d8; color:#6a4a06}
+  .chip.new{background:#e8effc; color:#1a56b0}
+  .chip.res{background:#e9f1ec; color:#245c43}
+  .chip.tell{background:#fdf0e0; color:#8a4b06}
 
-  /* uke-grid */
-  .wkhead{font-size:1rem; font-weight:700; margin:.2rem 0 .6rem;}
-  #weekGrid{display:grid; grid-template-columns:repeat(7,1fr); gap:.35rem;}
-  .wday{background:var(--card); border:1px solid var(--line); border-radius:.75rem;
-        padding:.4rem .25rem .45rem; min-height:105px; display:flex; flex-direction:column; gap:.3rem;}
-  .wday.today{border:2px solid var(--good); background:#f3fbf6;}
-  .wday .dh{font-size:.72rem; font-weight:700; text-align:center; color:var(--mut);}
-  .wday .dd{font-size:.66rem; text-align:center; color:var(--mut); margin-top:-.25rem;}
-  .pill{display:block; border:none; border-radius:.5rem; color:#fff; font-size:.62rem;
-        font-weight:700; padding:.28rem .2rem; text-align:center; overflow:hidden;
-        text-overflow:ellipsis; white-space:nowrap;}
-  .pill.off{opacity:.35;}
-  .pill.gs{background:#8a5a00 !important;}
-  .wday .mins{font-size:.66rem; color:var(--mut); text-align:center; margin-top:auto;}
-  #weekList .dl{font-size:.85rem; font-weight:700; margin:.8rem 0 .3rem;}
-  .wrow{display:flex; justify-content:space-between; align-items:center; gap:.6rem;
-        background:var(--card); border:1px solid var(--line); border-radius:.7rem;
-        padding:.5rem .7rem; margin-bottom:.35rem; font-size:.88rem; cursor:pointer;}
-  .wrow.off{opacity:.5;}
-  .wrow .subdot{width:.65rem; height:.65rem; border-radius:50%; flex:0 0 auto;}
-  .gsrow{background:#fdf6e3; border:1px dashed #d9c184;}
+  .tipline{display:flex; flex-direction:column; gap:4px}
+  .tipbtn{
+    align-self:flex-start; border:0; background:#fff7e6; color:#6a4a06;
+    font-size:.82rem; font-weight:700; padding:5px 11px; border-radius:99px; cursor:pointer;
+  }
+  .tipbody{font-size:.88rem; line-height:1.45; color:#3a3f47}
+  .tipalt{
+    align-self:flex-start; border:1.5px solid var(--line); background:#fff; color:#23272e;
+    font-size:.82rem; font-weight:700; padding:6px 12px; border-radius:10px; cursor:pointer; margin-top:2px;
+  }
+  .readmore{
+    align-self:flex-start; border:1.5px solid var(--line); background:#fff; color:#23272e;
+    font-size:.82rem; font-weight:700; padding:6px 12px; border-radius:10px; cursor:pointer;
+  }
 
-  /* sekken */
-  .pack .dl{font-weight:700; font-size:.9rem; margin:.55rem 0 .15rem;}
-  .pack .bk{display:flex; gap:.5rem; align-items:center; padding:.3rem .1rem; font-size:.9rem;}
-  .pack .bk.s{text-decoration:line-through; color:var(--mut);}
+  .actions{display:flex; gap:10px; margin-top:auto}
+  .open{
+    flex:1; height:52px; display:flex; align-items:center; justify-content:center;
+    border-radius:14px; background:var(--c); color:#fff;
+    font-weight:800; font-size:1.05rem; text-decoration:none; border:0; cursor:pointer;
+  }
+  .done{
+    width:118px; height:52px; border-radius:14px;
+    border:2px solid var(--line); background:#fff; color:#23272e;
+    font-weight:800; font-size:1rem; cursor:pointer;
+  }
+  .open:active,.done:active,.ghost:active,.speak:active{transform:scale(.98)}
 
-  /* refleksjon */
-  .faces{display:flex; gap:.5rem; margin:.3rem 0 .6rem;}
-  .faces button{font-size:1.6rem; background:#f0eef7; border:2px solid transparent;
-                border-radius:.8rem; padding:.35rem .7rem;}
-  .faces button.on{border-color:var(--acc); background:var(--accsoft);}
-  textarea{width:100%; border:1px solid var(--line); border-radius:.7rem; padding:.55rem .7rem;
-           font:inherit; font-size:.9rem; min-height:3.2rem; background:#faf9fd; margin-bottom:.45rem;}
+  .info-card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:12px 14px 12px 19px; position:relative;
+  }
+  .info-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:7px; background:var(--c,#8a4b12)}
+  .info-title{font-size:.95rem; font-weight:800; margin:0 0 4px}
+  .info-body{font-size:.9rem; line-height:1.45; color:#3a3f47}
+  .info-date{font-size:.8rem; font-weight:700; color:#6a4a06; margin-top:6px}
 
-  /* panels */
-  .panel{position:fixed; inset:0; z-index:60; display:none; align-items:flex-end;
-         justify-content:center; background:rgba(20,15,40,.45);}
-  .panel .inner{background:#fff; width:100%; max-width:34rem; border-radius:1.2rem 1.2rem 0 0;
-                padding:1rem 1rem calc(1.2rem + env(safe-area-inset-bottom));
-                max-height:88vh; overflow-y:auto;}
-  .panel h3{margin:.1rem 0 .6rem;}
-  .fld{margin-bottom:.6rem;}
-  .fld label{display:block; font-size:.8rem; color:var(--mut); margin-bottom:.2rem;}
-  .fld input,.fld select{width:100%; border:1px solid var(--line); border-radius:.6rem;
-                         padding:.5rem .6rem; font:inherit; font-size:.95rem; background:#faf9fd;}
+  .empty{
+    text-align:center; color:var(--muted); font-size:1rem; font-weight:600;
+    padding:26px 12px;
+  }
 
-  /* snarveier */
-  #sn{display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.4rem;}
-  #sn a{flex:1 1 auto; text-align:center; background:var(--card); border:1px solid var(--line);
-        border-radius:.8rem; padding:.6rem .5rem; font-size:.83rem; font-weight:600;
-        color:var(--ink); text-decoration:none;}
-  #lastext{font-size:.75rem; color:var(--mut); margin-top:.4rem;}
-  footer{padding:.4rem .8rem 2.5rem; font-size:.78rem; color:var(--mut); text-align:center;}
+  /* ---------- ukeoversikt ---------- */
+  .weeksum{font-size:.92rem; font-weight:700; color:#3a3f47}
+  .weeksum small{display:block; font-weight:600; color:var(--muted); margin-top:2px}
+  .weekgrid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px}
+  .weekcol{
+    border:1px solid var(--line); border-radius:10px; padding:5px 3px;
+    display:flex; flex-direction:column; gap:3px; min-height:92px; background:#fff;
+  }
+  .weekcol.today{border-color:#2f8f6b; background:#f4faf7}
+  .wd{font-size:.6rem; font-weight:800; text-transform:uppercase; color:#8b9099; text-align:center}
+  .wnum{font-size:.8rem; font-weight:800; text-align:center; margin-bottom:2px}
+  .pill{
+    border:0; border-radius:6px; color:#fff; font-size:.57rem; font-weight:800;
+    padding:2px 1px; cursor:pointer; text-align:center; letter-spacing:.02em; width:100%;
+  }
+  .pill.done{opacity:.4}
+  .pill.gs{background:#8a5a00 !important}
+  .wmin{font-size:.58rem; color:var(--muted); text-align:center; margin-top:auto; font-weight:700}
+  .wlist{display:flex; flex-direction:column; gap:6px}
+  .wdayhead{font-size:.8rem; font-weight:800; color:#4a4f58; margin:6px 0 -2px; text-transform:capitalize}
+  .wrow{
+    display:flex; align-items:center; gap:8px; font-size:.9rem; font-weight:600;
+    padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+    background:#fff; text-align:left; cursor:pointer; width:100%; color:var(--ink);
+  }
+  .wrow.done{opacity:.5; text-decoration:line-through}
+  .wrow .dot{width:9px; height:9px; border-radius:99px; flex:none}
+  .wrow.gsrow{background:#fdf6e3; border:1px dashed #d9c184}
 
-  #toast{position:fixed; left:50%; transform:translateX(-50%); bottom:1.4rem; z-index:80;
-         background:var(--ink); color:#fff; border-radius:99px; padding:.55rem 1.1rem;
-         font-size:.88rem; display:none; max-width:90vw; text-align:center;}
-  .empty{color:var(--mut); font-size:.9rem; text-align:center; padding:1.2rem .5rem;}
-  .fall{background:#fdf0e0; color:#8a4b06; border-radius:.8rem; padding:.5rem .8rem;
-        font-size:.82rem; margin-bottom:.7rem;}
-  .moodNote{font-size:.8rem; color:var(--mut);}
+  .rhead{font-size:.75rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#a2a8b0; margin:2px 0 -4px}
+  .resources{display:flex; gap:8px; flex-wrap:wrap}
+  .tile{
+    flex:1 1 auto; min-width:66px; max-width:130px; height:44px;
+    border:1px solid var(--line); border-radius:12px; background:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.78rem; font-weight:700; color:#23272e;
+    text-decoration:none; padding:0 10px; text-align:center; cursor:pointer;
+    overflow:hidden;
+  }
+  .tile:active{transform:scale(.97)}
+
+  footer{display:flex; gap:10px; flex-wrap:wrap}
+  .ghost{
+    flex:1; height:52px; border-radius:14px; border:1.5px solid var(--line);
+    background:#fff; color:#23272e; font-weight:700; font-size:.95rem;
+    display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+    min-width:150px;
+  }
+  .editlink{
+    align-self:center; background:none; border:0; color:#a2a8b0;
+    font-size:.82rem; padding:6px 10px; cursor:pointer; text-decoration:underline;
+  }
+
+  .toast{
+    position:fixed; left:50%; bottom:96px; transform:translate(-50%, 12px);
+    background:#15171c; color:#fff; padding:11px 18px; border-radius:99px;
+    font-size:.95rem; font-weight:600; max-width:88vw; text-align:center;
+    opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:40;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  .sheet{
+    position:fixed; inset:0; background:rgba(15,17,22,.42);
+    display:flex; align-items:flex-end; justify-content:center; z-index:30;
+  }
+  .sheet[hidden]{display:none}
+  .panel{
+    background:#fff; width:100%; max-width:520px; max-height:92dvh; overflow:auto;
+    border-radius:20px 20px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .panel.small{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .panel h3{margin:0; font-size:1.1rem}
+  .panel h4{margin:6px 0 0; font-size:.95rem}
+  .hint{margin:0; font-size:.85rem; color:var(--muted); line-height:1.45}
+  .taskname{font-size:.95rem; font-weight:700; color:#23272e}
+  #linkBox{display:flex; flex-direction:column; gap:9px}
+  .panel label{display:flex; flex-direction:column; gap:5px; font-size:.83rem; font-weight:700; color:#3a3f47}
+  .panel input, .panel select, .panel textarea{
+    font:inherit; font-size:.92rem; font-weight:500; padding:11px 12px;
+    border:1px solid var(--line); border-radius:10px; color:var(--ink); background:#fff; width:100%;
+  }
+  .panel textarea{min-height:72px; resize:vertical; line-height:1.4}
+  .row2{display:flex; gap:9px; align-items:center}
+  .row2 input[type=range]{flex:1; padding:0; border:0; background:none; accent-color:#2f8f6b}
+  .rateval{font-size:.85rem; font-weight:700; color:#4a4f58; min-width:44px; text-align:right}
+  .tri{display:flex; gap:8px}
+  .tri input{width:52px; text-align:center}
+  .chk{flex-direction:row !important; align-items:center; gap:8px}
+  .chk input{width:20px; height:20px; accent-color:#2f8f6b}
+  .addbox{display:flex; flex-direction:column; gap:9px; padding-top:6px; border-top:1px solid var(--line)}
+  .addbox button, .sheet-actions button, .approve-actions button{
+    height:48px; border-radius:12px; border:1.5px solid var(--line);
+    background:#fff; font-weight:700; font-size:.95rem; cursor:pointer; color:#23272e;
+  }
+  .addbox button{background:#15171c; color:#fff; border-color:#15171c}
+  .mine{display:flex; flex-direction:column; gap:8px}
+  .mine-item{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    font-size:.86rem; font-weight:600; color:#3a3f47;
+    border:1px solid var(--line); border-radius:10px; padding:9px 10px;
+  }
+  .mine-item span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .mine-item button{border:0; background:none; font-size:1.05rem; color:#8b9099; cursor:pointer; padding:0 4px}
+  .sheet-actions{display:flex; gap:10px; margin-top:4px}
+  .sheet-actions button{flex:1}
+  .sheet-actions button.primary{background:#15171c; color:#fff; border-color:#15171c}
+  .approve-actions{display:flex; gap:10px; margin-top:2px; flex-wrap:wrap}
+  .approve-actions button{flex:1; min-width:90px}
+  .approve-actions button.primary{background:#2f8f6b; color:#fff; border-color:#2f8f6b}
+  .pinbox[hidden]{display:none}
+
+  /* ---------- oppgaveboble ---------- */
+  .bubtext{font-size:.95rem; line-height:1.5; color:#2c3038; white-space:pre-wrap}
+  .checks{display:flex; flex-direction:column}
+  .checkrow{
+    display:flex; align-items:flex-start; gap:10px; font-size:.95rem; font-weight:600;
+    padding:9px 2px; border-bottom:1px dashed var(--line); cursor:pointer; color:var(--ink);
+  }
+  .checkrow input{width:22px; height:22px; accent-color:#2f8f6b; flex:none; margin-top:1px}
+  .checkrow.done span{color:#8b9099; text-decoration:line-through}
+  .checkcount{font-size:.8rem; font-weight:700; color:#4a4f58}
+  .tools{
+    background:#eef6f1; border:1px solid #d5e8dc; border-radius:12px;
+    padding:10px 12px; font-size:.88rem; line-height:1.5; color:#2c3038;
+  }
+  .tools div{padding:2px 0}
+  .tools .thead{font-weight:800}
+  .openbig{
+    display:flex; height:52px; border-radius:14px; align-items:center; justify-content:center;
+    font-weight:800; font-size:1rem; text-decoration:none; color:#fff; background:#15171c;
+    border:0; cursor:pointer; width:100%;
+  }
+
+  /* ---------- refleksjon ---------- */
+  .brief{border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:6px}
+  .brief-head{font-size:.85rem; font-weight:800; color:#4a4f58}
+  .brief-item{display:flex; align-items:center; gap:8px; font-size:.88rem; line-height:1.35}
+  .brief-item .dot{width:9px; height:9px; border-radius:99px; flex:none}
+  .brief-total{font-size:.85rem; font-weight:700; color:#2f8f6b}
+  .moods{display:flex; gap:10px; justify-content:space-between}
+  .mood{
+    flex:1; height:52px; font-size:1.5rem; border-radius:12px;
+    border:2px solid var(--line); background:#fff; cursor:pointer;
+  }
+  .mood.sel{border-color:#2f8f6b; background:#eef6f1}
+  .refl-status{font-size:.85rem; font-weight:700; color:#2f8f6b}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important}
+  }
 </style>
 </head>
 <body>
+<div class="app">
+  <header>
+    <div class="day" id="dayLabel"></div>
+    <div class="progress">
+      <span id="progressText">0 av 0 gjort</span>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+    <div class="pending" id="pendingLine" hidden></div>
+  </header>
 
-<header>
-  <div class="row1">
-    <h1 id="hTitle">Lekse</h1>
-    <button class="iconbtn" id="btnAdd" title="Legg til">＋</button>
-    <button class="iconbtn" id="btnSet" title="Innstillinger">⚙︎</button>
+  <div id="varslerBar" hidden>
+    <span id="varslerTxt" style="flex:1">🔔</span>
+    <button id="varslerGo" type="button">Åpne Itslearning</button>
+    <button class="vx" id="varslerX" type="button" aria-label="Skjul">✕</button>
   </div>
-  <div class="sub" id="hSub">…</div>
-  <div id="prog"><div id="progFill"></div></div>
-  <div id="progTxt"></div>
-</header>
 
-<div id="varsler">
-  <span id="varslerTxt">🔔</span>
-  <button id="varslerGo">Åpne Itslearning</button>
-  <button class="x" id="varslerX" title="Skjul">✕</button>
+  <nav class="tabs" id="tabs"></nav>
+
+  <section class="pack" id="packCard" hidden></section>
+
+  <main id="feed" style="display:flex; flex-direction:column; gap:12px; flex:1"></main>
+
+  <div class="rhead">Snarveier</div>
+  <div class="resources" id="resBox"></div>
+
+  <footer>
+    <button class="ghost" id="readBtn" type="button">🔊 Les høyt</button>
+    <button class="ghost" id="stuckBtn" type="button">🆘 Jeg står fast</button>
+    <button class="ghost" id="reflBtn" type="button" hidden>✍️ Ukerefleksjon</button>
+  </footer>
+  <button class="editlink" id="editBtn" type="button">Innstillinger (voksen)</button>
 </div>
 
-<nav id="tabs"></nav>
+<!-- ---------- PIN-lås ---------- -->
+<div class="sheet" id="gate" hidden>
+  <div class="panel small">
+    <h3>Voksen?</h3>
+    <p class="hint" id="gateHint">Skriv PIN-koden for å åpne innstillingene.</p>
+    <label>PIN
+      <input id="gatePin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+    </label>
+    <div class="approve-actions">
+      <button class="primary" id="gateOk" type="button">Åpne</button>
+      <button id="gateCancel" type="button">Avbryt</button>
+    </div>
+  </div>
+</div>
 
-<main>
-  <section class="tab on" id="tab-idag"></section>
-  <section class="tab" id="tab-lekse"></section>
-  <section class="tab" id="tab-inn"></section>
-  <section class="tab" id="tab-info"></section>
-  <section class="tab" id="tab-uke"></section>
+<!-- ---------- oppgaveboble ---------- -->
+<div class="sheet" id="bubble" hidden>
+  <div class="panel">
+    <div class="row1">
+      <span class="subject" id="bubSub"></span>
+      <button class="speak" id="bubSpeak" type="button" aria-label="Les høyt">🔊</button>
+    </div>
+    <h3 id="bubTitle"></h3>
+    <div class="meta" id="bubMeta"></div>
+    <div class="bubtext" id="bubContent"></div>
+    <div class="cat-head" style="margin-top:2px">Slik gjør du det</div>
+    <div class="checks" id="bubChecks"></div>
+    <div class="checkcount" id="bubCount"></div>
+    <div class="tools" id="bubTools" hidden></div>
+    <div id="bubLinkWrap"></div>
+    <div class="approve-actions">
+      <button class="primary" id="bubDone" type="button">Ferdig</button>
+      <button id="bubStuck" type="button">🆘 Stå fast her</button>
+      <button id="bubClose" type="button">Lukk</button>
+    </div>
+  </div>
+</div>
 
-  <h2 class="small">Snarveier</h2>
-  <div id="sn"></div>
-  <div id="lastext"></div>
-</main>
+<!-- ---------- lever inn ---------- -->
+<div class="sheet" id="handin" hidden>
+  <div class="panel">
+    <h3 id="hiHeading">Send til godkjenning</h3>
+    <div class="taskname" id="hiTask"></div>
+    <p class="hint" id="hiHint">Skriv noen ord om hva du har gjort. En voksen må godkjenne før oppgaven blir grønn.</p>
+    <label>Hva har du gjort?
+      <textarea id="hiNote" placeholder="For eksempel: spillt inn analysen og lastet den opp i Teams"></textarea>
+    </label>
+    <div class="pinbox" id="pinBox" hidden>
+      <label>PIN for voksen
+        <input id="hiPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+      </label>
+    </div>
+    <div class="approve-actions">
+      <button class="primary" id="hiSend" type="button">Send til godkjenning</button>
+      <button id="hiCancel" type="button">Avbryt</button>
+    </div>
+  </div>
+</div>
 
-<footer><a href="homework.ics">📅 Kalender (.ics)</a> · <span id="srcLnk"></span></footer>
+<!-- ---------- ukerefleksjon ---------- -->
+<div class="sheet" id="refl" hidden>
+  <div class="panel">
+    <h3>✍️ Ukerefleksjon</h3>
+    <p class="hint">Her er ukene din oppsummert. Les den gjennom, og skriv to–tre korte tanker. Ingen fart – det er lov å skrive lite.</p>
 
-<div id="shade"></div>
-<div id="bubble"></div>
+    <div class="brief" id="reflBrief"></div>
 
-<div class="panel" id="pAdd"><div class="inner" id="pAddIn"></div></div>
-<div class="panel" id="pSet"><div class="inner" id="pSetIn"></div></div>
-<div id="toast"></div>
+    <label>Hvordan føles uka?</label>
+    <div class="moods" id="moods">
+      <button class="mood" type="button" data-mood="😀" aria-label="Supert">😀</button>
+      <button class="mood" type="button" data-mood="🙂" aria-label="Bra">🙂</button>
+      <button class="mood" type="button" data-mood="😐" aria-label="Middels">😐</button>
+      <button class="mood" type="button" data-mood="😣" aria-label="Tungt">😣</button>
+      <button class="mood" type="button" data-mood="😖" aria-label="Veldig tungt">😖</button>
+    </div>
+
+    <label>En ting jeg lærte denne uka
+      <textarea id="reflLearned" placeholder="Én setning er nok"></textarea>
+    </label>
+    <label>Det som var vanskeligst
+      <textarea id="reflHard" placeholder="Hva stoppet deg?"></textarea>
+    </label>
+    <label>Neste gang vil jeg …
+      <textarea id="reflNext" placeholder="Én konkret endring"></textarea>
+    </label>
+
+    <div class="refl-status" id="reflStatus"></div>
+
+    <div class="approve-actions">
+      <button class="primary" id="reflSave" type="button">Lagre og send</button>
+      <button id="reflClose" type="button">Lukk</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- innstillinger ---------- -->
+<div class="sheet" id="sheet" hidden>
+  <div class="panel">
+    <h3>Lenker og innstillinger</h3>
+    <p class="hint">La feltene stå tomme for å følge config.json i repoet. Det du skriver her gjelder bare denne enheten.</p>
+
+    <div id="linkBox"></div>
+
+    <div class="addbox">
+      <h4>Snarveier</h4>
+      <label>Teams<input id="resTeams" type="url" inputmode="url" placeholder="tom = følger config.json"></label>
+      <label>It's Learning<input id="resIts" type="url" inputmode="url" placeholder="tom = følger config.json"></label>
+      <label>OneNote<input id="resOnenote" type="url" inputmode="url" placeholder="tom = følger config.json"></label>
+      <label>Tibi<input id="resTibi" type="url" inputmode="url" placeholder="tom = følger config.json"></label>
+      <label>Ukeplanen (Word-filen)<input id="resSrc" type="url" inputmode="url" placeholder="tom = følger config.json"></label>
+    </div>
+
+    <label>AI-chat (spørsmålet havner etter =)
+      <input id="aiInput" type="url" inputmode="url" placeholder="tom = følger config.json">
+    </label>
+
+<div class="addbox">
+      <h4>Stemme</h4>
+      <label>Leseopp-stemme<select id="voiceSel"><option value="">Følger config.json</option></select></label>
+      <label class="chk"><input id="rateLocal" type="checkbox"> Egen hastighet (ellers følges config.json)</label>
+      <label>Hastighet
+        <div class="row2">
+          <input id="rateRange" type="range" min="0.6" max="1.4" step="0.05" value="0.95">
+          <span class="rateval" id="rateVal">0.95×</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="addbox">
+      <h4>Godkjenning og PIN</h4>
+      <p class="hint" id="pinSource">PIN-kilde: –</p>
+      <p class="hint">Godkjenning-URL og hemmelig kode må settes én gang per enhet. PIN kan styres sentralt fra Google-arket eller config.json – da styrer du den fra Mac-en uten å røre telefonen.</p>
+      <label>Godkjenning-URL<input id="apprInput" type="url" inputmode="url" placeholder="https://script.google.com/…/exec"></label>
+      <label>Hemmelig kode<input id="keyInput" type="text" placeholder="samme som KEY i scriptet"></label>
+      <label>Lokal PIN (valgfri overstyring)<input id="pinInput" type="text" inputmode="numeric" maxlength="8" placeholder="tom = følger sentral PIN"></label>
+    </div>
+
+    <div class="addbox">
+      <h4>Legg til én oppgave</h4>
+      <input id="newTitle" type="text" placeholder="Kort tittel, 5–8 ord">
+      <label>Full tekst fra ukeplanen<input id="newText" type="text" placeholder="Valgfri – vises i boblen"></label>
+      <select id="newSub"></select>
+      <label>Bøker/utstyr du må ta med<input id="newBooks" type="text" placeholder="f.eks. Matemagisk, lommeregner"></label>
+      <label>Hvor ligger innholdet?
+        <select id="newRes">
+          <option value="">Følger faget (Teams)</option>
+          <option value="teams">Teams</option>
+          <option value="itslearning">It's Learning</option>
+          <option value="onenote">OneNote</option>
+          <option value="tibi">Tibi</option>
+        </select>
+      </label>
+      <label>Egen lenke til oppgaven (valgfri)<input id="newLink" type="url" inputmode="url" placeholder="https://…"></label>
+      <label>Kategori
+        <select id="newCat">
+          <option value="homework">Lekse</option>
+          <option value="deliveries">Innlevering</option>
+          <option value="info">Info</option>
+        </select>
+      </label>
+      <div class="tri">
+        <label>Trinn<input id="newSteps" type="number" min="1" max="20" value="3" style="width:70px"></label>
+        <label>Min<input id="newMinutes" type="number" min="5" max="300" value="30" style="width:70px"></label>
+        <label class="chk" style="margin-top:20px"><input id="newKnown" type="checkbox"> Nytt?</label>
+      </div>
+      <div class="row2">
+        <input id="newDate" type="date">
+        <input id="newTime" type="time" value="08:30">
+      </div>
+      <button id="addBtn" type="button">Legg til</button>
+    </div>
+
+    <div class="mine" id="mine"></div>
+
+    <div class="sheet-actions">
+      <button class="primary" id="saveBtn" type="button">Lagre</button>
+      <button id="resetBtn" type="button">Nullstill</button>
+      <button id="closeBtn" type="button">Lukk</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-'use strict';
-/* ============================== innstillinger ============================== */
-const LS = {
-  get(k,d){ try{ const v=localStorage.getItem('lk_'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
-  set(k,v){ try{ localStorage.setItem('lk_'+k, JSON.stringify(v)); }catch(e){} },
-  del(k){ try{ localStorage.removeItem('lk_'+k); }catch(e){} }
-};
-const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+(function(){
+  'use strict';
 
-const DEF_SUBJECTS = {
-  norsk:      {n:"Norsk",          c:"#e4573d", a:"NOR"},
-  matematikk: {n:"Matematikk",     c:"#2f6fed", a:"MAT"},
-  engelsk:    {n:"Engelsk",        c:"#c94f9b", a:"ENG"},
-  samfunn:    {n:"Samfunnsfag",    c:"#7a5cc4", a:"SAM"},
-  naturfag:   {n:"Naturfag",       c:"#1a8f5c", a:"NAT"},
-  krle:       {n:"KRLE",           c:"#b48b2e", a:"KRL"},
-  kh:         {n:"Kunst og håndverk",c:"#c2703a", a:"K&H"},
-  fremmed:    {n:"Fremmedspråk",   c:"#3a9bb5", a:"FRE"},
-  kro:        {n:"Kroppsøving",    c:"#5a7d2a", a:"KRO"},
-  musikk:     {n:"Musikk",         c:"#d0479a", a:"MUS"},
-  valgfag:    {n:"Valgfag",        c:"#6b6879", a:"VAL"},
-  udv:        {n:"UDV",            c:"#8a8798", a:"UDV"},
-  annet:      {n:"Annet",          c:"#8a8798", a:"ANN"}
-};
-Object.values(DEF_SUBJECTS).forEach(s=>{ s.url="https://teams.cloud.microsoft"; });
+  /* ---------- fag, farge, prioritet ---------- */
+  /* url = standardlenke når oppgaven ikke sier noe annet. Teams overalt. */
+  var TEAMS = 'https://teams.cloud.microsoft';
+  var SUBJECTS = [
+    { id:'norsk',      name:'Norsk',              color:'#6b2fd4', prio:1, url:TEAMS },
+    { id:'engelsk',    name:'Engelsk',            color:'#0b7a5c', prio:1, url:TEAMS },
+    { id:'matematikk', name:'Matematikk',         color:'#1a56b0', prio:1, url:TEAMS },
+    { id:'naturfag',   name:'Naturfag',           color:'#0e6a80', prio:2, url:TEAMS },
+    { id:'samfunn',    name:'Samfunnsfag',        color:'#b3550a', prio:2, url:TEAMS },
+    { id:'krle',       name:'KRLE',               color:'#7a3b6b', prio:2, url:TEAMS },
+    { id:'kh',         name:'Kunst og håndverk',  color:'#5b6b1f', prio:3, url:TEAMS },
+    { id:'musikk',     name:'Musikk',             color:'#8a4b12', prio:3, url:TEAMS },
+    { id:'kro',        name:'Kroppsøving',        color:'#0e6a80', prio:3, url:TEAMS },
+    { id:'fremmed',    name:'Fremmedspråk',       color:'#4a5568', prio:3, url:TEAMS },
+    { id:'valgfag',    name:'Valgfag',            color:'#4a5568', prio:4, url:TEAMS },
+    { id:'udv',        name:'UDV',                color:'#4a5568', prio:4, url:TEAMS },
+    { id:'annet',      name:'Annet',              color:'#5a5f68', prio:9, url:TEAMS }
+  ];
 
-const PRIO = {norsk:1,engelsk:1,matematikk:1,naturfag:2,samfunn:2,krle:2,
-              kh:3,musikk:3,kro:3,fremmed:3,valgfag:4,udv:4,annet:9};
+  var DEFAULT_RES = 'teams';        // når ingenting er oppgitt
 
-const WD = ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
-const WD3 = ['søn','man','tir','ons','tor','fre','lør'];
+  var RESOURCES = [
+    { id:'teams',       name:'Teams',          input:'resTeams',  def:'https://teams.cloud.microsoft' },
+    { id:'itslearning', name:'It\'s Learning', input:'resIts',    def:'https://osloskolen.itslearning.com' },
+    { id:'onenote',     name:'OneNote',        input:'resOnenote',def:'https://www.office.com/launch/onenote' },
+    { id:'tibi',        name:'Tibi',           input:'resTibi',   def:'https://tibi.no/boker/' }
+  ];
+  var RES_NAME = { itslearning:'It\'s Learning', teams:'Teams', onenote:'OneNote', tibi:'Tibi' };
 
-let CFG = Object.assign({
-  lang:'nb', rate:1,
-  resources:{
-    itslearning:'https://osloskolen.itslearning.com/CourseCards',
-    teams:'https://teams.cloud.microsoft',
-    onenote:'https://www.office.com/launch/onenote',
-    tibi:'https://tibi.no/boker/'
-  },
-  sourceUrl:'', ai:{url:'https://lumo.proton.me/?q='},
-  godStart:{dag:1, navn:'God Start', sted:'Trikkehallen'},
-  books:{}, approvalUrl:'', pinHash:''
-}, LS.get('cfgbase', {}));
+  var DEFAULT_BOOKS = {
+    matematikk:'Matemagisk', naturfag:'Naturfagboka', norsk:'Norskboka',
+    engelsk:'Engelskboka', samfunn:'Samfunnsfagboka', krle:'Religionsboka',
+    kh:'K&H-sakene', musikk:'Gitaren (om nødvendig)', fremmed:'Fremmedspråkboka'
+  };
+  var ALWAYS_PACK = ['Ladet PC', 'Pennal'];
 
-/* innebygd reserveplan hvis tasks.json mangler */
-const FALLBACK_PLAN = {
-  week:0, class:'', monday:new Date().toISOString().slice(0,10), source:'',
-  tasks:[
-    {id:'f1',cat:'homework',sub:'matematikk',title:'Regneoppgaver i Matemagisk',
-     due:'',first:'Åpne Matemagisk og finn kapittelet.',content:'Gjør oppgavene læreren har satt opp i Matemagisk.',res:'tibi',steps:2,minutes:25,known:1,priority:1},
-    {id:'f2',cat:'homework',sub:'norsk',title:'Les og noter',due:'',first:'Les en side om gangen.',
-     content:'Les teksten og skriv kort ned hva du husker.',res:'teams',steps:2,minutes:20,known:1,priority:1}
-  ]
-};
+  /* God Start (mandagsarena fra vedtaket) – kan overstyres fra config.json */
+  var GOD_START_DEFAULT = { dag:1, navn:'God Start', sted:'Trikkehallen' };
 
-let PLAN=null, TASKS=[], VURD={fag:{}}, VARS={new:0, checked:null};
+  /* vurdering.json (Hva teller her?) og varsler.json (Itslearning-feed) */
+  var vurd = { fag:{} };
+  var varslerData = null;
+  var VARSLER_SEEN_KEY = 'launchpad.varslerSeen.v1';
 
-/* ============================== lasting ============================== */
-async function jget(name){
-  const r = await fetch(name+'?ts='+Date.now());
-  if(!r.ok) throw new Error(name);
-  return r.json();
-}
-async function boot(){
-  try{ CFG = deepMerge(CFG, await jget('config.json')); }catch(e){}
-  try{ PLAN = await jget('tasks.json'); }
-  catch(e){ PLAN = FALLBACK_PLAN; }
-  try{ VURD = await jget('vurdering.json'); }catch(e){}
-  try{ VARS = await jget('varsler.json'); }catch(e){}
-  TASKS = normalize((PLAN.tasks||[]).concat(LS.get('custom',[])));
-  renderHeader(); renderVarsler(); renderTabs(); renderAll();
-  setInterval(renderVarsler, 5*60*1000);
-}
-function deepMerge(a,b){ for(const k in b||{}){ if(b[k]&&typeof b[k]==='object'&&!(b[k] instanceof Array)&&a[k]) deepMerge(a[k],b[k]); else a[k]=b[k]; } return a; }
+  /* ---------- innebygd reserveplan ---------- */
+  var FALLBACK = [
+    { id:'norsk-analyse',   cat:'homework',   sub:'norsk',      title:'Spill inn analyse av egen tekst',      due:'2026-12-16T08:30', steps:2, minutes:20, known:1,
+      content:'Innspilling av analyse av egen tekst. Dersom du ikke har spilt inn din analyse av egen tekst, må du være klar til å gjøre dette på tirsdag.', res:'teams' },
+    { id:'engelsk-land',    cat:'homework',   sub:'engelsk',    title:'Presenter ditt engelskspråklige land', due:'2026-12-14T08:30', steps:3, minutes:45, known:1,
+      content:'The English Speaking World. Presentasjon av engelskspråklig land i liten gruppe. Alle laster opp presentasjonen sin på It\'s learning samme dag som man presenterer.', res:'itslearning' },
+    { id:'kh-sashiko',      cat:'deliveries', sub:'kh',         title:'Lever PowerPoint om sashiko',          due:'2026-12-15T08:30', steps:2, minutes:15, known:1,
+      content:'Mandag får dere hele økten til å jobbe med powerpointen til sashiko-oppgaven. Denne skal leveres i løpet av tirsdagen hvis dere ikke blir ferdig i timen.', res:'teams' },
+    { id:'tegneserie',      cat:'homework',   sub:'norsk',      title:'Tegneserie om den franske revolusjon', due:'2026-12-16T08:30', steps:5, minutes:60, known:0,
+      content:'Alle som er ferdig med innspilling skal jobbe med tegneserie om den franske revolusjonen. Du får også mulighet til å gjøre helt ferdig tegneserien om den amerikanske revolusjon.', res:'teams' },
+    { id:'samfunn-mini',    cat:'deliveries', sub:'samfunn',    title:'Fremfør miniprosjekt om en hendelse',  due:'2026-12-16T08:30', steps:4, minutes:40, known:1,
+      content:'Forbered deg til å fremføre miniprosjektet om hendelsen du har valgt. Vi låner norskøkta på mandag til å gjøre ferdig miniprosjektet.', res:'teams' },
+    { id:'matte-3-12',      cat:'homework',   sub:'matematikk', title:'Oppgave 3.12–3.14, side 104–105',      due:'2026-12-17T08:30', steps:4, minutes:40, known:0,
+      content:'Oppgave 3.12–3.14 på side 104–105 i Matemagisk.', res:'teams', books:'Matemagisk' },
+    { id:'naturfag-94',     cat:'homework',   sub:'naturfag',   title:'Les side 94–96, gjør oppgaver',        due:'2026-12-17T08:30', steps:2, minutes:30, known:0,
+      content:'Les side 94–96, gjør oppsummeringsoppgaver på s. 96.', res:'teams', books:'Naturfagboka' },
+    { id:'krle-framforing', cat:'deliveries', sub:'krle',       title:'Fremføring i norskøkta',               due:'2027-01-05T08:30', steps:1, minutes:10, known:1,
+      content:'Fremføringer i norskøkta.', res:'teams' },
+    { id:'naturfag-gruppe', cat:'deliveries', sub:'naturfag',   title:'Muntlig gruppepresentasjon',           due:'2027-01-07T08:30', steps:3, minutes:30, known:1,
+      content:'Muntlig gruppepresentasjon.', res:'teams' },
+    { id:'info-jul',        cat:'info',       sub:'annet',      title:'Juleferie',                            due:'2026-12-18T09:00',
+      info:'Vi ønsker dere alle en veldig god juleferie! Vi ses igjen mandag 4. januar.', place:'Hjemme' },
+    { id:'info-ute',        cat:'info',       sub:'annet',      title:'Utegym tirsdag – møt skiftet kl 08.30', due:'2026-12-15T08:30',
+      info:'Oppmøte utenfor KRØ-salen, ferdig skiftet klokka 08.30.', place:'KRØ-salen' },
+    { id:'info-mattehjelp', cat:'info',       sub:'matematikk', title:'Leksehjelp i matematikk tirsdag 14.05', due:'2026-12-15T14:05',
+      info:'Leksehjelp i matematikk på tirsdager i klasserom 1.1 (10A).', place:'Klasserom 1.1' }
+  ];
 
-function normalize(list){
-  const today = new Date(); today.setHours(0,0,0,0);
-  const out=[];
-  for(const t of list){
-    if(!t || !t.title) continue;
-    t.cat = ['homework','deliveries','info'].includes(t.cat)? t.cat : 'homework';
-    t.sub = DEF_SUBJECTS[t.sub]? t.sub : 'annet';
-    t.due = t.due || '';
-    t.minutes = t.minutes || 20;
-    t.steps = t.steps || 1;
-    t.known = t.known===undefined ? 1 : t.known;
-    t.priority = t.priority || PRIO[t.sub] || 9;
-    t.content = t.content || t.title;
-    t.checks = Array.isArray(t.checks)? t.checks.slice(0,5) : [];
-    t.res = t.res || '';
-    const d = t.due? new Date(t.due) : null;
-    t.past = !!(d && d < today);
-    t.state = LS.get('state',{})[t.id] || (t.past?'done':'open');
-    out.push(t);
+  var CFG_KEY    = 'launchpad.cfg.v5';
+  var STATE_KEY  = 'launchpad.state.v3';
+  var USER_KEY   = 'launchpad.user.v2';
+  var PACK_KEY   = 'launchpad.pack.v1';
+  var REFL_KEY   = 'launchpad.refl.v1';
+  var CHECKS_KEY = 'launchpad.checks.v1';
+
+  function read(key, fallback){
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch(e){ return fallback; }
   }
-  out.sort((a,b)=> a.priority-b.priority || String(a.due).localeCompare(String(b.due)));
-  return out;
-}
-const isOpen = t => t.state==='open';
-const subOf = s => Object.assign({}, DEF_SUBJECTS[s]||DEF_SUBJECTS.annet, {id:s});
-function taskLink(t){
-  if(t.link) return t.link;
-  if(t.res && CFG.resources[t.res]) return CFG.resources[t.res];
-  return subOf(t.sub).url || CFG.resources.teams;
-}
-function resName(t){
-  const u=taskLink(t);
-  if(/itslearning/i.test(u)) return 'Itslearning';
-  if(/teams/i.test(u)) return 'Teams';
-  if(/onenote|office/i.test(u)) return 'OneNote';
-  if(/tibi/i.test(u)) return 'Tibi';
-  return 'Lenke';
-}
+  function write(key, val){
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+  }
 
-/* ============================== hjelpere ============================== */
-function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display='none',2600); }
-function fmtDay(ts){ const d=new Date(ts); return WD[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'); }
-function fmtClock(ts){ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
-function daysLeft(ts){ const d=new Date(ts); d.setHours(0,0,0,0); const n=new Date(); n.setHours(0,0,0,0); return Math.round((d-n)/864e5); }
-function dueChip(t){
-  if(!t.due) return '<span class="chip">📅 uten frist</span>';
-  const dl=daysLeft(t.due);
-  let s = dl<0? '⏱ passert' : dl===0? '⏱ i dag '+fmtClock(t.due) : dl===1? '⏱ i morgen' : '📅 '+WD[new Date(t.due).getDay()].slice(0,3)+' '+fmtClock(t.due).slice(0,5)+' den '+new Date(t.due).getDate()+'.';
-  return '<span class="chip">'+esc(s)+'</span>';
-}
-function weekNo(){ return PLAN.week || ISOweek(new Date())[1]; }
-function ISOweek(d){ const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const dn=(x.getUTCDay()+6)%7; x.setUTCDate(x.getUTCDate()-dn+3); const f=new Date(Date.UTC(x.getUTCFullYear(),0,4)); return [x.getUTCFullYear(), 1+Math.round(((x-f)/864e5-3+((f.getUTCDay()+6)%7))/7)]; }
-function planMonday(){ if(PLAN.monday){ const d=new Date(PLAN.monday+'T12:00:00'); if(!isNaN(d)) return d; } const n=new Date(); const dn=(n.getDay()+6)%7; n.setDate(n.getDate()-dn); return n; }
-function tellerEntry(t){
-  const arr=(VURD.fag||{})[t.sub]||[]; const w=weekNo();
-  return arr.find(v=>{
-    if(Array.isArray(v.uke)){
-      return v.uke.length===2 ? (w>=v.uke[0] && w<=v.uke[1]) : v.uke.includes(w);
+  var cfg = Object.assign({
+    urls:{}, res:{},
+    localUrls:{}, localRes:{}, localSource:false,
+    localAi:false, localVoice:false, localRate:false,
+    localPin:false, localApproval:false,
+    sourceUrl:'', ai:'', voice:'', rate:0, lang:'nb-NO',
+    pinHash:'', approvalUrl:'', approvalKey:'', pin:'',
+    books:{}, godStart:null, lastUsed:null
+  }, read(CFG_KEY, {}));
+  if (!cfg.localUrls) cfg.localUrls = {};
+  if (!cfg.localRes) cfg.localRes = {};
+  if (!cfg.books) cfg.books = {};
+  SUBJECTS.forEach(function(s){ if (cfg.urls[s.id] === undefined) cfg.urls[s.id] = s.url; });
+  RESOURCES.forEach(function(r){ if (cfg.res[r.id] === undefined) cfg.res[r.id] = r.def; });
+
+  var userTasks = read(USER_KEY, []);
+  var planTasks = FALLBACK;
+  var planInfo = { week:null, class:'', monday:null };
+  var activeTab = 'idag';
+
+  var TABS = [
+    { id:'idag',        label:'I dag' },
+    { id:'lekse',       label:'Lekse' },
+    { id:'innlevering', label:'Innlevering' },
+    { id:'info',        label:'Info' },
+    { id:'uke',         label:'Uke' }
+  ];
+
+  function loadConfig(){
+    return fetch('config.json', { cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(c){
+        if (!c || typeof c !== 'object') return null;
+        if (c.subjects) {
+          Object.keys(c.subjects).forEach(function(k){
+            if (!cfg.localUrls[k]) cfg.urls[k] = c.subjects[k];
+          });
+        }
+        if (c.resources) {
+          Object.keys(c.resources).forEach(function(k){
+            if (!cfg.localRes[k]) cfg.res[k] = c.resources[k];
+          });
+        }
+        if (c.books) {
+          Object.keys(c.books).forEach(function(k){ if (c.books[k]) cfg.books[k] = c.books[k]; });
+        }
+        if (c.godStart && typeof c.godStart === 'object') cfg.godStart = c.godStart;
+        if (typeof c.sourceUrl === 'string' && !cfg.localSource) cfg.sourceUrl = c.sourceUrl;
+        if (typeof c.ai === 'string' && !cfg.localAi) cfg.ai = c.ai;
+        if (typeof c.voice === 'string' && !cfg.localVoice) cfg.voice = c.voice;
+        if (typeof c.rate === 'number' && !cfg.localRate) cfg.rate = c.rate;
+        if (typeof c.lang === 'string' && !cfg.localAi) cfg.lang = c.lang;
+        if (typeof c.pinHash === 'string' && !cfg.localPin) cfg.pinHash = c.pinHash;
+        if (typeof c.approvalUrl === 'string' && !cfg.localApproval) cfg.approvalUrl = c.approvalUrl;
+        write(CFG_KEY, cfg);
+        return c;
+      })
+      .catch(function(){ return null; });
+  }
+
+  function loadPlan(){
+    return fetch('tasks.json', { cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(data){
+        if (Array.isArray(data)) { planTasks = data; return data; }
+        if (data && Array.isArray(data.tasks)) {
+          planInfo = { week: data.week, class: data.class || '', monday: data.monday || null };
+          planTasks = data.tasks;
+          return data;
+        }
+        throw new Error('feil format');
+      })
+      .then(function(){
+        /* frister som allerede er passert regnes som ferdige første gang de ses */
+        var nowMs = Date.now(), added = false;
+        planTasks.forEach(function(t){
+          if (t && t.id && t.due && !state[t.id] &&
+              !isNaN(new Date(t.due).getTime()) && new Date(t.due).getTime() < nowMs){
+            state[t.id] = { status:'approved', note:'', at:'' };
+            added = true;
+          }
+        });
+        if (added) write(STATE_KEY, state);
+        return null;
+      })
+      .catch(function(){ planTasks = FALLBACK; return null; });
+  }
+
+  function loadVurd(){
+    return fetch('vurdering.json', { cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(v){ if (v && v.fag) vurd = v; return v; })
+      .catch(function(){ vurd = { fag:{} }; return null; });
+  }
+
+  function loadVarsler(){
+    return fetch('varsler.json', { cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(v){ varslerData = v; return v; })
+      .catch(function(){ varslerData = null; return null; });
+  }
+
+  var state = read(STATE_KEY, null);
+  if (!state){
+    state = {};
+    var nowMs = Date.now();
+    FALLBACK.forEach(function(t){
+      if (new Date(t.due).getTime() < nowMs) state[t.id] = { status:'approved', note:'', at:'' };
+    });
+    write(STATE_KEY, state);
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function allTasks(){ return planTasks.concat(userTasks); }
+  function subjectOf(id){
+    for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === id) return SUBJECTS[i];
+    return SUBJECTS[SUBJECTS.length - 1];
+  }
+  function st(id){ return state[id] ? state[id].status : 'open'; }
+  function bookFor(t){
+    if (t.books) return t.books;
+    return cfg.books[t.sub] || DEFAULT_BOOKS[t.sub] || subjectOf(t.sub).name + '-boka';
+  }
+  function abbr(t){ return subjectOf(t.sub).name.replace(/[^A-Za-zÆØÅæøå]/g, '').slice(0, 3).toUpperCase(); }
+
+  /* ---------- hvor ligger innholdet ---------- */
+  /* Rekkefølge: egen lenke -> res fra ukeplanen -> fagets standard (Teams).
+     Navnet på knappen leses fra selve adressen, så det alltid stemmer med URL-en. */
+  function resFromUrl(u){
+    var s = String(u || '').toLowerCase();
+    if (s.indexOf('teams') >= 0 || s.indexOf('microsoft') >= 0) return 'Teams';
+    if (s.indexOf('itslearning') >= 0) return 'It\'s Learning';
+    if (s.indexOf('onenote') >= 0) return 'OneNote';
+    if (s.indexOf('tibi') >= 0) return 'Tibi';
+    return '';
+  }
+  function taskLink(t){
+    if (t.link) return { url:t.link, name:'lenke' };
+    if (t.res && cfg.res[t.res]) {
+      return { url: cfg.res[t.res], name: RES_NAME[t.res] || t.res };
     }
-    const a=v.ukeFra??v.uke, b=v.ukeTil??v.uke;
-    return a!=null && (b!=null? (w>=a&&w<=b) : w===a);
-  }) || null;
-}
-function tellerLine(t){
-  if(t.cat==='deliveries'){
-    const v=tellerEntry(t);
-    if(v) return '🎯 Vurdering — denne teller. '+esc(v.teller||'')+(v.niva? ' Nivå: '+esc(v.niva)+'.':'');
-    return '🎯 Vurdering — denne teller. Spør faglæreren hva som vektlegges.';
+    var u = cfg.urls[t.sub];
+    if (u) return { url:u, name: resFromUrl(u) || RES_NAME[DEFAULT_RES] };
+    return null;
   }
-  if(t.cat==='info') return 'ℹ️ Info — bare for å vite det.';
-  return '✏️ Øving — målet er å bli ferdig og forstå, ikke å gjøre det fint.';
-}
-function toolHints(t){
-  const txt=((t.title||'')+' '+(t.content||'')).toLowerCase();
-  const out=['🔈 Les opp — trykk høyttaleren (eller Engasjerende leser i Teams/Word).'];
-  if(t.res==='tibi' || /\b(side|boka|boken|matemagisk)\b/.test(txt) || t.sub==='matematikk'||t.sub==='naturfag')
-    out.push('🎧 Boka som lydbok: Tibi.');
-  if(/\b(skriv|tekst|powerpoint|presentasjon|rapport)\b/.test(txt))
-    out.push('🎤 Snakk i stedet for å skrive — diktering i Word/OneNote.');
-  if(t.sub==='matematikk') out.push('📐 Regelboka di er lov — bruk eksempeloppgavene i den.');
-  if(/\b(les|lese)\b/.test(txt)) out.push('🧩 Les bare én side om gangen, og nøkkelpunkter i margen.');
-  if(t.known===0) out.push('⏳ Nytt stoff: ta en pause halvveis.');
-  if(tellerEntry(t)) out.push('🔍 Det som telles her: innhold og formidling — ikke pennestilen.');
-  return out.slice(0,4);
-}
 
-/* ============================== les opp ============================== */
-let VOICES=[];
-function loadVoices(){ VOICES=speechSynthesis.getVoices(); }
-if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
-function speak(text){
-  if(!('speechSynthesis' in window)){ toast('Les opp virker ikke i denne nettleseren.'); return; }
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  const saved=LS.get('voice',{});
-  const v=VOICES.find(x=>x.voiceURI===saved.uri) || VOICES.find(x=>/nb|no/i.test(x.lang));
-  if(v) u.voice=v;
-  u.lang=(v&&v.lang)||'nb-NO';
-  u.rate=Number(saved.rate ?? CFG.rate ?? 1);
-  speechSynthesis.speak(u);
-}
-
-/* ============================== ferdig / godkjenning ============================== */
-function setState(id,st){ const m=LS.get('state',{}); m[id]=st; LS.set('state',m); const t=TASKS.find(x=>x.id===id); if(t) t.state=st; renderAll(); }
-function ferdigFlow(t){
-  const ap=LS.get('approval',{url:CFG.approvalUrl||'', key:''});
-  if(ap.url && ap.key){
-    jsonp(ap.url, {action:'request', key:ap.key, id:t.id, title:t.title, sub:subOf(t.sub).n, due:t.due});
-    setState(t.id,'pending'); toast('📊 Sendt til foresatt for godkjenning.'); return;
+  /* ---------- anslag ---------- */
+  function estimate(t){
+    var steps = Math.max(1, Number(t.steps) || 1);
+    var minutes = Math.max(5, Number(t.minutes) || 15);
+    var isNew = (t.known === 0);
+    var add = 0;
+    if (isNew) add += Math.round(minutes * 0.4);
+    if (steps >= 5) add += 10;
+    return Math.round((minutes + add) / 5) * 5;
   }
-  pinGate(ok=>{
-    if(ok===false) return;
-    setState(t.id,'done'); toast('Ferdig! 🎉');
-  });
-}
-function pinGate(cb){
-  const wantHash = CFG.pinHash || LS.get('pinHash','');
-  if(!wantHash){ cb(true); return; }
-  const p=prompt('Skriv PIN:');
-  if(p===null){ cb(false); return; }
-  const plainOK = LS.get('pinPlain','')===p;
-  sha256(p).then(h=>cb(plainOK || h===wantHash));
-}
-async function sha256(s){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
-function jsonp(base, params){
-  const cb='cb'+Math.random().toString(36).slice(2);
-  params.callback=cb;
-  const q=Object.entries(params).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
-  const s=document.createElement('script');
-  window[cb]=d=>{ toast(typeof d==='string'? d : (d.msg||'Sendt ✓')); s.remove(); delete window[cb]; };
-  s.onerror=()=>{ toast('Klarte ikke å sende — sjekk tilkoblingen.'); s.remove(); };
-  s.src=base+(base.includes('?')?'&':'?')+q;
-  document.body.appendChild(s);
-}
-
-/* ============================== rendering ============================== */
-const TABS=[
-  {id:'idag',n:'I dag'},{id:'lekse',n:'Lekse',c:()=>TASKS.filter(t=>isOpen(t)&&t.cat==='homework').length},
-  {id:'inn',n:'Innlevering',c:()=>TASKS.filter(t=>isOpen(t)&&t.cat==='deliveries').length},
-  {id:'info',n:'Info'},{id:'uke',n:'Uke'}
-];
-function renderTabs(){
-  const el=document.getElementById('tabs');
-  el.innerHTML=TABS.map(tb=>{
-    const c=tb.c? ' <span class="cnt">'+tb.c()+'</span>' : '';
-    return '<button data-t="'+tb.id+'" class="'+(el.dataset.on===tb.id||(!el.dataset.on&&tb.id==='idag')?'on':'')+'">'+tb.n+c+'</button>';
-  }).join('');
-  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    el.dataset.on=b.dataset.t; renderTabs(); renderAll();
-    document.querySelector('main').scrollIntoView({behavior:'smooth'});
-  });
-}
-function curTab(){ return document.getElementById('tabs').dataset.on || 'idag'; }
-function renderAll(){
-  const tab=curTab();
-  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on', s.id==='tab-'+tab));
-  renderProgress();
-  if(tab==='idag')   document.getElementById('tab-idag').innerHTML = fallbackNote()+sekkenHTML()+topThree()+reflectionHTML();
-  if(tab==='lekse')  document.getElementById('tab-lekse').innerHTML = fallbackNote()+catList('homework');
-  if(tab==='inn')    document.getElementById('tab-inn').innerHTML  = catList('deliveries');
-  if(tab==='info')   document.getElementById('tab-info').innerHTML  = catList('info');
-  if(tab==='uke')    document.getElementById('tab-uke').innerHTML   = weekHTML();
-  wireCards(); wireReflection();
-}
-function fallbackNote(){
-  return PLAN===FALLBACK_PLAN? '<div class="fall">Viser innebygd eksempel — legg ut tasks.json fra ukeplanen for å se ekte lekse.</div>' : '';
-}
-function renderHeader(){
-  document.getElementById('hTitle').textContent='Lekse uke '+weekNo()+(PLAN.class? ' · '+PLAN.class:'');
-  document.getElementById('hSub').textContent=PLAN.source? 'Fra '+PLAN.source : 'Ukeplan';
-  const w=TASKS.filter(isOpen), tot=w.reduce((a,t)=>a+t.minutes,0), done=TASKS.filter(t=>t.state==='done').length;
-  document.getElementById('progFill').style.width=(TASKS.length? done*100/TASKS.length:0)+'%';
-  document.getElementById('progTxt').textContent=TASKS.length? done+' av '+TASKS.length+' ferdig · '+w.length+' igjen · ca '+tot+' min totalt':'';
-  const s=CFG.sourceUrl;
-  document.getElementById('srcLnk').innerHTML = s? '<a href="'+esc(s)+'">📄 Ukeplanen</a>' : (PLAN.source||'');
-}
-function renderProgress(){ renderHeader(); }
-
-function cardHTML(t){
-  const s=subOf(t.sub), open=taskLink(t);
-  const doneCls = t.state==='done'?' done':'';
-  const chips =
-    dueChip(t)+
-    '<span class="chip">⏱ ca '+t.minutes+' min</span>'+
-    '<span class="chip">'+(t.known===0?'🌱 nytt stoff':'👍 kjent')+'</span>'+
-    (t.steps>1?'<span class="chip">🧩 '+t.steps+' steg</span>':'')+
-    '<span class="chip res">📌 '+esc(resName(t))+'</span>';
-  const pend = t.state==='pending'? '<span class="pendingTag">vantar godkjenning</span>':'';
-  const tell = t.cat!=='info'? '<div class="chips"><span class="chip tell">'+esc(tellerLine(t))+'</span></div>':'';
-  return '<div class="card'+doneCls+'" data-id="'+t.id+'">'+
-    '<h3 data-open="'+t.id+'">'+esc(t.title)+'</h3>'+
-    '<div class="chips"><span class="chip" style="background:'+s.c+'22;color:'+s.c+';font-weight:700">'+esc(s.n)+'</span>'+chips+'</div>'+
-    tell+pend+
-    '<div class="bgrid">'+
-      '<button class="btn acc" data-go="'+t.id+'">📌 Åpne '+esc(resName(t))+'</button>'+
-      '<button class="btn sec" data-full="'+t.id+'">📄 Hele teksten</button>'+
-      '<button class="btn sec" data-tip="'+t.id+'">💡 Tips</button>'+
-      (t.cat!=='info'?'<button class="btn gh" data-done="'+t.id+'">✔︎ Ferdig</button>':'')+
-    '</div></div>';
-}
-function wireCards(){
-  const go=id=>{ const t=TASKS.find(x=>x.id===id); if(!t) return;
-    LS.set('lastext',resName(t)); window.open(taskLink(t),'_blank'); renderSn(); };
-  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.stopPropagation(); go(b.dataset.go);});
-  document.querySelectorAll('[data-open]').forEach(h=>h.onclick=()=>bubble(h.dataset.open));
-  document.querySelectorAll('[data-full]').forEach(b=>b.onclick=()=>bubble(b.dataset.full));
-  document.querySelectorAll('[data-done]').forEach(b=>b.onclick=e=>{e.stopPropagation(); ferdigFlow(TASKS.find(x=>x.id===b.dataset.done));});
-  document.querySelectorAll('[data-tip]').forEach(b=>b.onclick=e=>{e.stopPropagation(); const t=TASKS.find(x=>x.id===b.dataset.tip);
-    toast(t.tip? '💡 '+t.tip : 'Ingen tips denne. Progg «Hele teksten».');});
-  document.querySelectorAll('.wrow[data-open], .wday .pill[data-open]').forEach(el=>el.onclick=()=>bubble(el.dataset.open));
-}
-function topThree(){
-  const w=TASKS.filter(t=>isOpen(t)&&t.cat!=='info').slice(0,3);
-  if(!w.length) return '<div class="empty">Ingenting igjen nå. Kom tilbake senere 🎉</div>';
-  return '<div class="empty" style="padding:.2rem">Top '+w.length+' nå:</div>'+w.map(cardHTML).join('');
-}
-function catList(cat){
-  const w=TASKS.filter(t=>t.cat===cat);
-  if(!w.length) return '<div class="empty">Ingenting her.</div>';
-  return w.map(cardHTML).join('');
-}
-
-/* ============================== bobla ============================== */
-function bubble(id){
-  const t=TASKS.find(x=>x.id===id); if(!t) return;
-  const s=subOf(t.sub);
-  const sh=document.getElementById('shade'), bb=document.getElementById('bubble');
-  const checks = checkState(t);
-  const doneN = checks.filter(Boolean).length;
-  const tellFull = tellerLine(t) + vurderingExtra(t);
-  bb.innerHTML='<div class="grab"></div>'+
-    '<div class="chips"><span class="chip" style="background:'+s.c+'22;color:'+s.c+';font-weight:700">'+esc(s.n)+'</span>'+dueChip(t)+
-      '<span class="chip">⏱ ca '+t.minutes+' min</span><span class="chip res">📌 '+esc(resName(t))+'</span></div>'+
-    '<h3>'+esc(t.title)+'</h3>'+
-    '<div class="chips"><span class="chip tell">'+esc(tellFull)+'</span></div>'+
-    '<div class="cont">'+esc(t.content)+'</div>'+
-    '<h2 class="small">Slik gjør du det</h2>'+
-    '<div id="ckProg">'+doneN+' av '+checks.length+' står på planen</div>'+
-    '<div id="ckList">'+checks.map((c,i)=>
-      '<label class="check'+(c?' s':'')+'"><input type="checkbox" data-ck="'+i+'" '+(c?'checked':'')+'><span>'+esc(t.checks[i]||'')+'</span></label>').join('')+'</div>'+
-    (t.checks.length? '':'<div class="empty" style="padding:.2rem">Ingen steg fra planen — gjør det du vet.</div>')+
-    '<div class="tools"><strong>🧰 Hjelp til denne oppgaven</strong>'+toolHints(t).map(h=>'<div>'+esc(h)+'</div>').join('')+'</div>'+
-    '<div class="bgrid" style="margin-top:.8rem">'+
-      '<button class="btn acc big" id="bbOpen">📌 Åpne i '+esc(resName(t))+'</button></div>'+
-    '<div class="bgrid">'+
-      (t.cat!=='info'?'<button class="btn acc" id="bbDone">✔︎ Ferdig</button>':'')+
-      '<button class="btn sec" id="bbStuck">🆘 Stå fast her</button>'+
-      '<button class="btn gh" id="bbSpk">🔊 Les opp</button>'+
-      '<button class="btn gh" id="bbClose">Lukk</button></div>';
-  sh.style.display='block'; bb.style.display='block';
-  document.getElementById('bbClose').onclick=closeBubble;
-  sh.onclick=closeBubble;
-  document.getElementById('bbOpen').onclick=()=>{ LS.set('lastext',resName(t)); window.open(taskLink(t),'_blank'); renderSn(); };
-  const d=document.getElementById('bbDone'); if(d) d.onclick=()=>{ closeBubble(); ferdigFlow(t); };
-  document.getElementById('bbStuck').onclick=()=>{
-    const q='Jeg står fast på denne lekseoppgaven: «'+t.title+'» ('+subOf(t.sub).n+'). Tekst fra planen: '+t.content+'. Første steg: '+(t.first||'?')+'. Forklar meg første steget med korte setninger en 14-åring forstår.';
-    window.open((CFG.ai&&CFG.ai.url||'https://lumo.proton.me/?q=')+encodeURIComponent(q),'_blank');
-  };
-  document.getElementById('bbSpk').onclick=()=>speak(t.title+'. '+t.content+'. Første steg: '+(t.first||''));
-  bb.querySelectorAll('[data-ck]').forEach(inp=>inp.onchange=()=>{
-    const i=+inp.dataset.ck, st=checkState(t); st[i]=inp.checked; LS.set('checks_'+t.id, st);
-    bubble(id);
-  });
-  bb.onclick=e=>e.stopPropagation();
-}
-function closeBubble(){ document.getElementById('shade').style.display='none'; document.getElementById('bubble').style.display='none'; }
-function checkState(t){
-  if(!t.checks.length) return [];
-  const st=LS.get('checks_'+t.id, null);
-  if(Array.isArray(st)&&st.length===t.checks.length) return st;
-  return t.checks.map(()=>false);
-}
-function vurderingExtra(t){
-  const v=tellerEntry(t); if(!v) return '';
-  let s='';
-  if(v.type) s+=' Type: '+v.type+'.';
-  if(v.status) s+=' ('+v.status+')';
-  return s;
-}
-
-/* ============================== uka ============================== */
-function weekHTML(){
-  const mon=planMonday();
-  const days=[]; for(let i=0;i<7;i++){ const d=new Date(mon); d.setDate(mon.getDate()+i); days.push(d); }
-  const today=new Date(); today.setHours(0,0,0,0);
-  const openT=TASKS.filter(isOpen);
-  const totMin=openT.reduce((a,t)=>a+t.minutes,0);
-  const gs=CFG.godStart||{};
-  let head='<div class="wkhead">Uke '+weekNo()+(PLAN.class? ' · '+PLAN.class:'')+' — '+openT.length+' igjen / ca '+totMin+' min totalt</div>';
-  let grid='<div id="weekGrid">';
-  for(const d of days){
-    const iso=d.toISOString().slice(0,10);
-    const dt=TASKS.filter(t=>t.due.startsWith(iso));
-    const odt=dt.filter(isOpen);
-    const mins=odt.reduce((a,t)=>a+t.minutes,0);
-    const isToday=d.getTime()===today.getTime();
-    grid+='<div class="wday'+(isToday?' today':'')+'">';
-    grid+='<div class="dh">'+WD3[d.getDay()]+'</div><div class="dd">'+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'</div>';
-    if(gs.dag===d.getDay() && gs.navn)
-      grid+='<button class="pill gs" data-gs="1">'+esc(gs.navn)+'</button>';
-    grid+=dt.map(t=>{ const s=subOf(t.sub);
-      return '<button class="pill'+(isOpen(t)?'':' off')+'" data-open="'+t.id+'" style="background:'+s.c+'" title="'+esc(t.title)+'">'+esc(s.a)+'</button>'; }).join('');
-    grid+='<div class="mins">'+(mins?Math.round(mins)+'m':'')+'</div></div>';
+  function complexityLabel(steps){
+    if (steps <= 2) return 'Enkel';
+    if (steps <= 4) return 'Middels';
+    return 'Krevende';
   }
-  grid+='</div>';
-  let list='<div id="weekList">';
-  for(const d of days){
-    const iso=d.toISOString().slice(0,10);
-    const dt=TASKS.filter(t=>t.due.startsWith(iso));
-    const rows=dt.map(t=>'<div class="wrow'+(isOpen(t)?'':' off')+'" data-open="'+t.id+'">'+
-      '<span style="display:flex;gap:.5rem;align-items:center"><span class="subdot" style="background:'+subOf(t.sub).c+'"></span>'+esc(t.title)+'</span>'+
-      '<span style="font-size:.78rem;color:var(--mut)">'+esc(subOf(t.sub).a)+' · ⏱'+t.minutes+'m</span></div>').join('');
-    const gsRow = (gs.dag===d.getDay()&&gs.navn)? '<div class="wrow gsrow" data-gs="1"><span>🏫 '+esc(gs.navn)+(gs.sted? ' — '+esc(gs.sted):'')+'</span><span style="font-size:.78rem;color:var(--mut)">'+WD3[d.getDay()]+'</span></div>':'';
-    if(dt.length||gsRow) list+='<div class="dl">'+fmtDay(d.getTime())+'</div>'+gsRow+rows;
+  function kindLabel(t){
+    if (t.known === 0) return 'Nytt stoff';
+    return 'Kjent stoff';
   }
-  list+='</div>';
-  return head+grid+'<h2 class="small">Samme uka som liste</h2>'+list;
-}
-
-/* ============================== sekken ============================== */
-function packStateKey(d){ return 'pack_'+d; }
-function sekkenHTML(){
-  const mon=planMonday(); const today=new Date(); today.setHours(0,0,0,0);
-  let days=[]; for(let i=0;i<7;i++){ const d=new Date(mon); d.setDate(mon.getDate()+i); if(d>=today) days.push(d); }
-  if(!days.length) return '';
-  const gs=CFG.godStart||{};
-  let h='<div class="card pack" id="card-sekken"><h3>🎒 Sekken for dagen</h3>';
-  for(const d of days){
-    const iso=d.toISOString().slice(0,10);
-    const subs=[...new Set(TASKS.filter(t=>t.due.startsWith(iso)&&isOpen(t)).map(t=>t.sub))];
-    const items=[];
-    subs.forEach(s=>{ const arr=(CFG.books||{})[s]; if(arr&&arr.length) arr.forEach(b=>items.push(b)); else items.push('bøkene i '+subOf(s).n.toLowerCase()); });
-    if(gs.dag===d.getDay()&&gs.navn) items.push('gym/tursekker ift. '+gs.navn+'?');
-    if(!items.length) continue;
-    const marks=LS.get(packStateKey(iso),[]);
-    h+='<div class="dl">'+fmtDay(d.getTime())+'</div>'+items.map((b,i)=>
-      '<label class="bk'+(marks[i]?' s':'')+'"><input type="checkbox" data-pack="'+iso+'" data-i="'+i+'" '+(marks[i]?'checked':'')+'>'+esc(b)+'</label>').join('');
+  function sortScore(t){
+    var pr = (subjectOf(t.sub).prio || 9);
+    var days = (new Date(t.due).getTime() - Date.now()) / 86400000;
+    return pr * 100 + Math.min(days, 30);
   }
-  h+='</div>';
-  return h;
-}
 
-/* ============================== refleksjon ============================== */
-function reflectionHTML(){
-  const done=TASKS.filter(t=>t.state==='done');
-  const ref=LS.get('reflect',{mood:null,a:'',b:'',c:''});
-  const faces=['😐','🙂','😄'];
-  return '<div class="card"><h3>🪞 Ukerefleksjon</h3>'+
-    '<div class="moodNote">'+(done.length? 'Denne uka har du merket av '+done.length+' oppgaver.':'Ingen markerte ennå.')+'</div>'+
-    '<div class="faces">'+faces.map((f,i)=>'<button data-mood="'+i+'" class="'+(ref.mood===i?'on':'')+'">'+f+'</button>').join('')+'</div>'+
-    ['Hva gikk bra?','Hva var vanskeligst?','Hva gjør du annerledes neste uke?'].map((p,i)=>
-      '<textarea data-ref="'+'abc'[i]+'" placeholder="'+esc(p)+'">'+esc(ref['abc'[i]]||'')+'</textarea>').join('')+
-    '<div class="bgrid"><button class="btn sec" id="refSave">💾 Lagre</button><button class="btn gh" id="refSend">📨 Send hjem</button></div></div>';
-}
-
-/* ============================== varsler ============================== */
-function renderVarsler(){
-  const el=document.getElementById('varsler');
-  const seen=LS.get('varslerSeen',null);
-  if(VARS && VARS.new>0 && VARS.checked && VARS.checked!==seen){
-    el.style.display='flex';
-    document.getElementById('varslerTxt').textContent='🔔 '+VARS.new+' ny'+(VARS.new===1?'':'e')+' i Itslearning siden sist.';
-  } else el.style.display='none';
-}
-
-/* ============================== snarveier ============================== */
-function renderSn(){
-  const r=CFG.resources||{};
-  document.getElementById('sn').innerHTML=[['itslearning','📚'],['teams','💬'],['onenote','📝'],['tibi','🎧']]
-    .filter(([k])=>r[k]).map(([k,e])=>'<a href="'+esc(r[k])+'" data-sn="'+k+'">'+e+' '+k[0].toUpperCase()+k.slice(1)+'</a>').join('');
-  document.querySelectorAll('#sn a').forEach(a=>a.addEventListener('click',()=>{ LS.set('lastext',a.dataset.sn); }));
-  const le=LS.get('lastext','');
-  document.getElementById('lastext').textContent= le? 'Sist opna: '+le : '';
-}
-
-/* ============================== paneler ============================== */
-function openPanel(id){ document.getElementById(id).style.display='flex'; }
-function closePanels(){ document.querySelectorAll('.panel').forEach(p=>p.style.display='none'); }
-
-function addPanel(){
-  const sels=Object.entries(DEF_SUBJECTS).map(([k,v])=>'<option value="'+k+'">'+esc(v.n)+'</option>').join('');
-  document.getElementById('pAddIn').innerHTML='<h3>Legg til oppgave</h3>'+
-   '<div class="fld"><label>Fag</label><select id="aSub">'+sels+'</select></div>'+
-   '<div class="fld"><label>Tittel</label><input id="aTitle"></div>'+
-   '<div class="fld"><label>Kategori</label><select id="aCat"><option value="homework">Lekse</option><option value="deliveries">Innlevering</option><option value="info">Info</option></select></div>'+
-   '<div class="fld"><label>Frist (dato)</label><input id="aDate" type="date"></div>'+
-   '<div class="fld"><label>Tid</label><input id="aTime" type="time" value="20:00"></div>'+
-   '<div class="fld"><label>Anslag (min)</label><input id="aMin" type="number" value="20"></div>'+
-   '<div class="fld"><label>Hvor? (valgfritt)</label><select id="aRes"><option value="">Følger faget (Teams)</option><option value="teams">Teams</option><option value="itslearning">Itslearning</option><option value="onenote">OneNote</option><option value="tibi">Tibi</option></select></div>'+
-   '<div class="bgrid"><button class="btn acc big" id="aSave">Lagre</button><button class="btn gh" id="aClose">Avbryt</button></div>';
-  openPanel('pAdd');
-  document.getElementById('aClose').onclick=closePanels;
-  document.getElementById('aSave').onclick=()=>{
-    const d=document.getElementById('aDate').value||new Date().toISOString().slice(0,10);
-    const tm=document.getElementById('aTime').value||'20:00';
-    const t=normalize([{ id:'c'+Date.now(),
-      cat:document.getElementById('aCat').value, sub:document.getElementById('aSub').value,
-      title:document.getElementById('aTitle').value||'Uten tittel',
-      due:d+'T'+tm, minutes:+document.getElementById('aMin').value||20,
-      res:document.getElementById('aRes').value, first:'Skriv ned første steget i boblen.',
-      content:'' }]);
-    const cur=LS.get('custom',[]); cur.push(t[0]); LS.set('custom',cur);
-    TASKS=normalize((PLAN.tasks||[]).concat(cur));
-    closePanels(); renderTabs(); renderAll(); toast('Lagt til ✓');
-  };
-}
-
-function setPanel(){
-  pinGate(ok=>{
-    if(ok===false){ toast('Feil PIN.'); return; }
-    buildSetPanel(); openPanel('pSet');
-  });
-}
-function buildSetPanel(){
-  const voOpts='<option value="">Automatisk (norsk)</option>'+VOICES.map(v=>'<option value="'+esc(v.voiceURI)+'"'+((LS.get('voice',{}).uri===v.voiceURI)?' selected':'')+'>'+esc(v.name)+'</option>').join('');
-  const rate=LS.get('voice',{}).rate ?? CFG.rate ?? 1;
-  const subs=Object.entries(DEF_SUBJECTS).map(([k,v])=>{
-    const u=(LS.get('localUrls',{})[k])||v.url||'';
-    return '<div class="fld"><label>'+esc(v.n)+'</label><input data-lu="'+k+'" value="'+esc(u)+'"></div>';
-  }).join('');
-  const res=Object.entries(CFG.resources||{}).map(([k,v])=>'<div class="fld"><label>'+esc(k)+'</label><input data-rr="'+k+'" value="'+esc(v)+'"></div>').join('');
-  const ap=LS.get('approval',{url:'',key:''});
-  document.getElementById('pSetIn').innerHTML='<h3>Innstillinger</h3>'+
-    '<div class="fld"><label>Stemme (les opp)</label><select id="sVoice">'+voOpts+'</select></div>'+
-    '<div class="fld"><label>Hastighet: <span id="sRateV">'+rate+'</span></label><input id="sRate" type="range" min="0.6" max="1.4" step="0.05" value="'+rate+'"></div>'+
-    '<h2 class="small">Lenker per fag (denne enheten)</h2>'+subs+
-    '<h2 class="small">Snarveier</h2>'+res+
-    '<h2 class="small">Godkjenning (hemmelig, lagres kun lokalt)</h2>'+
-    '<div class="fld"><label>Apps Script-URL</label><input id="sApUrl" value="'+esc(ap.url)+'"></div>'+
-    '<div class="fld"><label>Nøkkel</label><input id="sApKey" value="'+esc(ap.key)+'"></div>'+
-    '<div class="bgrid"><button class="btn acc big" id="sSave">Lagre</button><button class="btn gh" id="sTest">🔊 Test opplesing</button><button class="btn gh" id="sClose">Lukk</button></div>';
-  const sv=document.getElementById('sVoice'), sr=document.getElementById('sRate');
-  sr.oninput=()=>document.getElementById('sRateV').textContent=sr.value;
-  document.getElementById('sTest').onclick=()=>{ LS.set('voice',{uri:sv.value,rate:+sr.value}); speak('Hei! Dette er hvordan opplesingen høres ut.'); };
-  document.getElementById('sClose').onclick=closePanels;
-  document.getElementById('sSave').onclick=()=>{
-    LS.set('voice',{uri:sv.value,rate:+sr.value});
-    const lu={}; document.querySelectorAll('[data-lu]').forEach(i=>{ if(i.value) lu[i.dataset.lu]=i.value; }); LS.set('localUrls',lu);
-    const rr={}; document.querySelectorAll('[data-rr]').forEach(i=>{ if(i.value) rr[i.dataset.rr]=i.value; });
-    CFG.resources=Object.assign({},CFG.resources,rr);
-    LS.set('cfgbase',CFG);
-    const a={url:document.getElementById('sApUrl').value.trim(), key:document.getElementById('sApKey').value.trim()};
-    LS.set('approval',a);
-    closePanels(); toast('Lagret ✓'); renderAll();
-  };
-}
-
-/* ============================== refleksjonslogikk ============================== */
-function wireReflection(){
-  document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{
-    const r=LS.get('reflect',{}); r.mood=+b.dataset.mood; LS.set('reflect',r); renderAll();
-  });
-  document.querySelectorAll('[data-ref]').forEach(tx=>tx.onchange=()=>{
-    const r=LS.get('reflect',{}); r[tx.dataset.ref]=tx.value; LS.set('reflect',r);
-  });
-  const sv=document.getElementById('refSave'); if(sv) sv.onclick=()=>toast('Refleksjonen er lagret på telefonen.');
-  const se=document.getElementById('refSend');
-  if(se) se.onclick=()=>{
-    const r=LS.get('reflect',{}); const ap=LS.get('approval',{url:'',key:''});
-    if(ap.url&&ap.key){ jsonp(ap.url,{action:'reflect', key:ap.key, mood:r.mood??'', a:r.a||'', b:r.b||'', c:r.c||'', week:weekNo()}); }
-    else toast('Fyll inn godkjennings-URL i innstillingene først.');
-  };
-}
-
-/* globale klikk for sekken + God Start (de rerenderes ofte) */
-document.addEventListener('change', e=>{
-  if(e.target.matches('[data-pack]')){
-    const k=e.target.dataset.pack, i=+e.target.dataset.i;
-    const m=LS.get(packStateKey(k),[]); m[i]=e.target.checked; LS.set(packStateKey(k),m); renderAll();
+  function timeLeft(due, now){
+    var ms = due.getTime() - now.getTime();
+    if (ms <= 0) return { text:'Flyttet til i morgen', tone:'moved' };
+    var min = ms / 60000;
+    if (min < 60) return { text: Math.max(1, Math.round(min)) + ' min igjen', tone:'soon' };
+    var h = ms / 3600000;
+    if (h < 24){
+      var hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+      if (mm === 60){ hh += 1; mm = 0; }
+      return { text: hh + ' t ' + (mm < 10 ? '0' : '') + mm + ' min igjen', tone: h < 4 ? 'soon' : 'ok' };
+    }
+    var dd = h / 24;
+    if (dd < 2){
+      var d1 = Math.floor(dd), rh = Math.floor((dd - d1) * 24);
+      return { text: d1 + ' d ' + rh + ' t igjen', tone:'ok' };
+    }
+    return { text: Math.floor(dd) + ' d igjen', tone:'ok' };
   }
-});
-document.addEventListener('click', e=>{
-  const gsBtn=e.target.closest('[data-gs]');
-  if(gsBtn){ const g=CFG.godStart||{}; toast('🏫 '+g.navn+' på '+g.sted+' — '+(g.dag===1?'mandager':'')+'.'); }
-});
 
-/* oppstart */
-document.getElementById('btnAdd').onclick=addPanel;
-document.getElementById('btnSet').onclick=setPanel;
-document.getElementById('varslerGo').onclick=()=>window.open(CFG.resources.itslearning,'_blank');
-document.getElementById('varslerX').onclick=()=>{ LS.set('varslerSeen',VARS.checked); renderVarsler(); };
-renderSn();
-boot();
+  /* ---------- sjekkliste ---------- */
+  function checksFor(t){
+    if (Array.isArray(t.checks) && t.checks.length) return t.checks.slice(0, 6);
+    var txt = String(t.content || t.info || '').replace(/\r/g, '').trim();
+    var parts = [];
+    if (txt){
+      parts = txt.split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+      if (parts.length < 2){
+        parts = txt.replace(/([.!?])\s+/g, '$1\n').split('\n')
+          .map(function(x){ return x.trim(); })
+          .filter(function(x){ return x.split(/\s+/).length > 2; });
+      }
+    }
+    parts = parts.slice(0, 5);
+    if (parts.length < 2){
+      var s = subjectOf(t.sub);
+      parts = [
+        (t.first || ('Åpne ' + s.name + ' og finn oppgaven')),
+        'Gjør selve oppgaven',
+        'Lever inn / vis til en voksen'
+      ];
+    }
+    return parts;
+  }
+  function checkStateFor(t){
+    var store = read(CHECKS_KEY, {});
+    return store[t.id] || [];
+  }
+  function setCheck(t, i, on){
+    var store = read(CHECKS_KEY, {});
+    var arr = store[t.id] || [];
+    arr[i] = on;
+    store[t.id] = arr;
+    write(CHECKS_KEY, store);
+  }
+
+  /* ---------- Hva teller her? (vurdering.json) ---------- */
+  function weekNo(){
+    return planInfo.week || isoWeekOf(planMonday());
+  }
+  function tellerEntry(t){
+    var arr = (vurd.fag || {})[t.sub] || [];
+    var w = weekNo();
+    for (var i = 0; i < arr.length; i++){
+      var v = arr[i];
+      if (Array.isArray(v.uke)){
+        if (v.uke.length === 2 ? (w >= v.uke[0] && w <= v.uke[1]) : (v.uke.indexOf(w) >= 0)) return v;
+        continue;
+      }
+      var a = (v.ukeFra !== undefined && v.ukeFra !== null) ? v.ukeFra : v.uke;
+      var b = (v.ukeTil !== undefined && v.ukeTil !== null) ? v.ukeTil : v.uke;
+      if (a !== undefined && a !== null){
+        if (b !== undefined && b !== null){ if (w >= a && w <= b) return v; }
+        else if (w === a) return v;
+      }
+    }
+    return null;
+  }
+  function tellerText(t){
+    if (t.cat === 'deliveries'){
+      var v = tellerEntry(t);
+      if (v) return '🎯 Vurdering — denne teller. ' + (v.teller || '') + (v.niva ? ' Nivå: ' + v.niva + '.' : '');
+      return '🎯 Vurdering — denne teller.';
+    }
+    if (t.cat === 'info') return 'ℹ️ Info — bare for å vite det.';
+    return '✏️ Øving — målet er å bli ferdig og forstå, ikke å gjøre det fint.';
+  }
+  function vurderingExtra(t){
+    var v = tellerEntry(t);
+    if (!v) return '';
+    var s = '';
+    if (v.type) s += ' Type: ' + v.type + '.';
+    if (v.status) s += ' (' + v.status + ')';
+    return s;
+  }
+
+  /* ---------- 🧰 Hjelp til denne oppgaven ---------- */
+  function toolHints(t){
+    var txt = String(t.title || '') + ' ' + String(t.content || t.info || '');
+    txt = txt.toLowerCase();
+    var out = ['🔈 Les opp — trykk høyttaleren (eller Engasjerende leser i Teams/Word).'];
+    if (t.res === 'tibi' || /(side|boka|boken|matemagisk)/.test(txt) ||
+        t.sub === 'matematikk' || t.sub === 'naturfag')
+      out.push('🎧 Boka som lydbok: Tibi.');
+    if (/(skriv|tekst|powerpoint|presentasjon|rapport)/.test(txt))
+      out.push('🎤 Snakk i stedet for å skrive — diktering i Word/OneNote.');
+    if (t.sub === 'matematikk') out.push('📐 Regelboka di er lov — bruk eksempeloppgavene i den.');
+    if (/(les|lese)/.test(txt)) out.push('🧩 Les bare én side om gangen, og nøkkelpunkter i margen.');
+    if (t.known === 0) out.push('⏳ Nytt stoff: ta en pause halvveis.');
+    if (tellerEntry(t)) out.push('🔍 Det som telles her: innhold og formidling — ikke pennestilen.');
+    return out.slice(0, 4);
+  }
+
+  /* ---------- PIN ---------- */
+  function remoteMode(){ return !!(cfg.approvalUrl && cfg.approvalKey); }
+
+  function sha256Hex(str){
+    if (!window.crypto || !window.crypto.subtle){
+      return Promise.reject(new Error('ingen crypto'));
+    }
+    var buf = new TextEncoder().encode(str);
+    return window.crypto.subtle.digest('SHA-256', buf).then(function(hash){
+      var arr = new Uint8Array(hash), out = '';
+      for (var i = 0; i < arr.length; i++) out += ('0' + arr[i].toString(16)).slice(-2);
+      return out;
+    });
+  }
+
+  function validatePin(entry){
+    entry = (entry || '').trim();
+    if (!entry) return Promise.resolve(false);
+    if (remoteMode()){
+      return jsonp(cfg.approvalUrl + '?action=pincheck&pin=' + encodeURIComponent(entry) +
+                   '&key=' + encodeURIComponent(cfg.approvalKey))
+        .then(function(res){
+          if (res && typeof res.ok === 'boolean') return res.ok;
+          return fallbackPin_(entry);
+        })
+        .catch(function(){ return fallbackPin_(entry); });
+    }
+    return fallbackPin_(entry);
+  }
+  function fallbackPin_(entry){
+    if (cfg.pinHash){
+      return sha256Hex(entry).then(function(hex){
+        if (hex === String(cfg.pinHash).toLowerCase()) return true;
+        return !!(cfg.pin && entry === cfg.pin);
+      }).catch(function(){
+        return !!(cfg.pin && entry === cfg.pin);
+      });
+    }
+    return Promise.resolve(!!(cfg.pin && entry === cfg.pin));
+  }
+
+  function pinSource(){
+    if (remoteMode()) return 'Google-ark';
+    if (cfg.pinHash) return 'config.json';
+    if (cfg.pin) return 'denne enheten';
+    return '';
+  }
+  function hasPinAny(){ return !!pinSource(); }
+
+/* ---------- les høyt ---------- */
+  var speaking = false;
+  function pickVoice(){
+    if (!('speechSynthesis' in window) || !cfg.voice) return null;
+    var all = window.speechSynthesis.getVoices();
+    for (var i = 0; i < all.length; i++){ if (all[i].voiceURI === cfg.voice) return all[i]; }
+    return null;
+  }
+  function speak(text){
+    if (!('speechSynthesis' in window)){ toast('Les høyt virker ikke i denne nettleseren'); return; }
+    if (speaking){ window.speechSynthesis.cancel(); speaking = false; return; }
+    var u = new SpeechSynthesisUtterance(text);
+    var v = pickVoice();
+    if (v) u.voice = v;
+    u.lang = (v && v.lang) || cfg.lang;
+    u.rate = Number(cfg.rate) || 0.95;
+    u.onend = function(){ speaking = false; };
+    u.onerror = function(){ speaking = false; };
+    speaking = true;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+  function populateVoices(){
+    if (!('speechSynthesis' in window)) return;
+    var sel = $('voiceSel'); if (!sel) return;
+    var all = window.speechSynthesis.getVoices();
+    var good = all.filter(function(v){ return /^(nb|no|en)/i.test(v.lang); });
+    if (!good.length) good = all;
+    sel.innerHTML = '<option value="">Følger config.json</option>';
+    good.forEach(function(v){
+      var o = document.createElement('option');
+      o.value = v.voiceURI;
+      o.textContent = v.name + ' (' + v.lang + ')';
+      if (v.voiceURI === cfg.voice) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+  if ('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged = populateVoices; populateVoices(); }
+
+  /* ---------- sentral godkjenning ---------- */
+  function postRemote(payload){
+    if (!remoteMode()) return;
+    payload.key = cfg.approvalKey;
+    try {
+      fetch(cfg.approvalUrl, { method:'POST', mode:'no-cors',
+        headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload) }).catch(function(){});
+    } catch(e){}
+  }
+  function jsonp(url){
+    return new Promise(function(resolve, reject){
+      var name = 'lp' + Date.now() + Math.floor(Math.random() * 1000);
+      var el = document.createElement('script');
+      var done = false;
+      window[name] = function(data){ done = true; resolve(data); };
+      el.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + name;
+      el.onerror = function(){ if (!done) reject(new Error('nett')); };
+      document.body.appendChild(el);
+    });
+  }
+  function syncApprovals(){
+    if (!remoteMode()) return;
+    jsonp(cfg.approvalUrl + '?action=list&key=' + encodeURIComponent(cfg.approvalKey))
+      .then(function(data){
+        if (!data || !data.items) return;
+        var changed = false;
+        Object.keys(data.items).forEach(function(id){
+          var item = data.items[id];
+          if (item.status === 'pending') return;
+          var cur = st(id);
+          if (item.status === 'approved' && cur !== 'approved'){
+            state[id] = { status:'approved', note:item.note || '', at:item.at || '' };
+            changed = true;
+          } else if (item.status === 'rejected' && cur !== 'rejected'){
+            state[id] = { status:'rejected', note:item.note || '', at:item.at || '' };
+            changed = true;
+          }
+        });
+        if (changed){ write(STATE_KEY, state); render(); }
+      })
+      .catch(function(){});
+  }
+
+  /* ---------- sekkekort ---------- */
+  function nextSchoolDay(now){
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    d.setDate(d.getDate() + 1);
+    while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  function sameDay(a, b){
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  function updatePack(){
+    var card = $('packCard');
+    if (activeTab !== 'idag'){ card.hidden = true; return; }
+    var now = new Date();
+    var target = nextSchoolDay(now);
+    var items = [];
+    var seen = {};
+    allTasks().forEach(function(t){
+      if (t.cat === 'info') return;
+      var s = st(t.id);
+      if (s === 'approved') return;
+      if (!sameDay(new Date(t.due), target)) return;
+      var b = bookFor(t);
+      var key = b.toLowerCase();
+      if (!seen[key]){
+        seen[key] = true;
+        items.push({ book:b, sub:t.sub, title:t.title, color:subjectOf(t.sub).color });
+      }
+    });
+    if (!items.length){ card.hidden = true; return; }
+
+    var dayKey = target.getFullYear() + '-' + (target.getMonth() + 1) + '-' + target.getDate();
+    var packState = read(PACK_KEY, {});
+    var checked = packState[dayKey] || {};
+
+    card.hidden = false;
+    card.innerHTML = '';
+
+    var head = document.createElement('div'); head.className = 'pack-head';
+    var dayName = target.toLocaleDateString('nb-NO', { weekday:'long' });
+    head.textContent = '🎒 Sekken for ' + dayName + ' ';
+    var sm = document.createElement('small');
+    var packed = ALWAYS_PACK.filter(function(b){ return checked[b]; }).length +
+                 items.filter(function(it){ return checked[it.book]; }).length;
+    sm.textContent = '(' + packed + '/' + (items.length + ALWAYS_PACK.length) + ' pakket)';
+    head.appendChild(sm);
+    card.appendChild(head);
+
+    ALWAYS_PACK.forEach(function(b){
+      var row = document.createElement('label'); row.className = 'pack-item';
+      var cb = document.createElement('input'); cb.type = 'checkbox';
+      cb.checked = !!checked[b];
+      cb.addEventListener('change', function(){
+        checked[b] = cb.checked;
+        packState[dayKey] = checked;
+        write(PACK_KEY, packState);
+        updatePack();
+      });
+      var span = document.createElement('span'); span.textContent = b;
+      row.appendChild(cb); row.appendChild(span);
+      card.appendChild(row);
+    });
+    items.forEach(function(it){
+      var row = document.createElement('label'); row.className = 'pack-item';
+      var cb = document.createElement('input'); cb.type = 'checkbox';
+      cb.checked = !!checked[it.book];
+      cb.addEventListener('change', function(){
+        checked[it.book] = cb.checked;
+        packState[dayKey] = checked;
+        write(PACK_KEY, packState);
+        updatePack();
+      });
+      var dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = it.color;
+      var span = document.createElement('span'); span.textContent = it.book;
+      span.title = 'Fordi: ' + it.title;
+      row.appendChild(cb); row.appendChild(dot); row.appendChild(span);
+      card.appendChild(row);
+    });
+
+    var note = document.createElement('div'); note.className = 'pack-note';
+    note.textContent = 'Bøkene følger oppgavene som leveres ' + dayName + '. Rett navnene i config.json hvis de ikke stemmer.';
+    card.appendChild(note);
+
+    var gs = cfg.godStart || GOD_START_DEFAULT;
+    if (gs && gs.dag === target.getDay() && gs.navn){
+      var gn = document.createElement('div'); gn.className = 'pack-note';
+      gn.textContent = '🏫 ' + gs.navn + (gs.sted ? ' — ' + gs.sted : '') + ' denne dagen.';
+      card.appendChild(gn);
+    }
+  }
+
+  /* ---------- ukerefleksjon ---------- */
+  function isoWeekOf(d){
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var dayNum = (t.getUTCDay() + 6) % 7;
+    t.setUTCDate(t.getUTCDate() - dayNum + 3);
+    var firstThursday = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+    var fDayNum = (firstThursday.getUTCDay() + 6) % 7;
+    firstThursday.setUTCDate(firstThursday.getUTCDate() - fDayNum + 3);
+    return 1 + Math.round((t - firstThursday) / (7 * 86400000));
+  }
+  function approvedThisWeek(){
+    var now = new Date();
+    var wk = isoWeekOf(now);
+    return allTasks().filter(function(t){
+      if (t.cat === 'info') return false;
+      if (st(t.id) !== 'approved') return false;
+      var d = new Date(t.due);
+      if (isNaN(d.getTime())) return false;
+      return isoWeekOf(d) === wk;
+    });
+  }
+  var reflMood = '';
+  function metaKey(){
+    return 'plan' + planInfo.week + '-' + isoWeekOf(new Date());
+  }
+  function openReflection(){
+    var items = approvedThisWeek();
+    var brief = $('reflBrief');
+    brief.innerHTML = '';
+    var totalMin = 0;
+    var head = document.createElement('div'); head.className = 'brief-head';
+    var wk = isoWeekOf(new Date());
+    var meta = (planInfo.week ? 'ukeplan uke ' + planInfo.week : 'uke ' + wk);
+    head.textContent = 'Gjennomført i ' + meta + ': ' + items.length + ' oppgaver';
+    brief.appendChild(head);
+    items.forEach(function(t){
+      totalMin += estimate(t);
+      var row = document.createElement('div'); row.className = 'brief-item';
+      var dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = subjectOf(t.sub).color;
+      var span = document.createElement('span');
+      span.textContent = subjectOf(t.sub).name + ' – ' + t.title + ' (ca ' + estimate(t) + ' min)';
+      row.appendChild(dot); row.appendChild(span);
+      brief.appendChild(row);
+    });
+    var tot = document.createElement('div'); tot.className = 'brief-total';
+    tot.textContent = totalMin ? 'Samla innsats: ca ' + totalMin + ' minutter 💪' : '';
+    if (tot.textContent) brief.appendChild(tot);
+
+    reflMood = '';
+    document.querySelectorAll('.mood').forEach(function(b){ b.classList.remove('sel'); });
+    var saved = read(REFL_KEY, {})[metaKey()] || {};
+    $('reflLearned').value = saved.learned || '';
+    $('reflHard').value = saved.hard || '';
+    $('reflNext').value = saved.next || '';
+    if (saved.mood){
+      reflMood = saved.mood;
+      document.querySelectorAll('.mood').forEach(function(b){
+        if (b.dataset.mood === reflMood) b.classList.add('sel');
+      });
+    }
+    $('reflStatus').textContent = saved.sent ? 'Lagret ✓ (allerede sendt til den voksne)' : '';
+    $('refl').hidden = false;
+  }
+  document.querySelectorAll('.mood').forEach(function(b){
+    b.addEventListener('click', function(){
+      reflMood = b.dataset.mood;
+      document.querySelectorAll('.mood').forEach(function(x){ x.classList.remove('sel'); });
+      b.classList.add('sel');
+    });
+  });
+  $('reflClose').addEventListener('click', function(){ $('refl').hidden = true; });
+  $('refl').addEventListener('click', function(e){ if (e.target === $('refl')) $('refl').hidden = true; });
+  $('reflSave').addEventListener('click', function(){
+    if (!reflMood){ toast('Velg humørfarge først'); return; }
+    var data = {
+      mood: reflMood,
+      learned: $('reflLearned').value.trim(),
+      hard: $('reflHard').value.trim(),
+      next: $('reflNext').value.trim()
+    };
+    var items = approvedThisWeek();
+    data.titles = items.map(function(t){ return subjectOf(t.sub).name + ': ' + t.title; }).join(' | ');
+    data.minutes = items.reduce(function(a, t){ return a + estimate(t); }, 0);
+    data.week = planInfo.week || isoWeekOf(new Date());
+
+    var store = read(REFL_KEY, {});
+    store[metaKey()] = Object.assign({ at:new Date().toISOString(), sent:false }, data);
+    write(REFL_KEY, store);
+
+    var sent = false;
+    if (remoteMode()){
+      postRemote(Object.assign({ action:'reflect' }, data));
+      store[metaKey()].sent = true;
+      write(REFL_KEY, store);
+      sent = true;
+    }
+    $('reflStatus').textContent = sent ? 'Lagret og sendt ✓' : 'Lagret på denne enheten ✓';
+    toast('God jobba denne uka 🎉');
+  });
+
+  /* ---------- snarveiboks ---------- */
+  function buildResources(){
+    var box = $('resBox'); box.innerHTML = '';
+    if (cfg.lastUsed && cfg.lastUsed.url){
+      var lt = document.createElement('a');
+      lt.className = 'tile last'; lt.href = cfg.lastUsed.url;
+      lt.target = '_blank'; lt.rel = 'noopener noreferrer';
+      lt.textContent = '↩ Sist';
+      lt.title = 'Sist åpnet: ' + cfg.lastUsed.url;
+      box.appendChild(lt);
+    }
+    RESOURCES.forEach(function(r){
+      var url = cfg.res[r.id]; if (!url) return;
+      var a = document.createElement('a');
+      a.className = 'tile'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = r.name;
+      box.appendChild(a);
+    });
+    if (cfg.sourceUrl){
+      var src = document.createElement('a');
+      src.className = 'tile'; src.href = cfg.sourceUrl;
+      src.target = '_blank'; src.rel = 'noopener noreferrer';
+      src.textContent = '📄 Ukeplan';
+      src.title = 'Original ukeplan (Word)';
+      box.appendChild(src);
+    }
+  }
+
+  /* ---------- varsler-chip (Itslearning-feed) ---------- */
+  function renderVarsler(){
+    var bar = $('varslerBar');
+    if (!varslerData || !varslerData.new || !varslerData.checked){ bar.hidden = true; return; }
+    var seen = read(VARSLER_SEEN_KEY, null);
+    if (seen === varslerData.checked){ bar.hidden = true; return; }
+    bar.hidden = false;
+    $('varslerTxt').textContent = '🔔 ' + varslerData.new + ' ny' +
+      (varslerData.new === 1 ? '' : 'e') + ' i Itslearning siden sist.';
+  }
+  $('varslerGo').addEventListener('click', function(){
+    window.open(cfg.res.itslearning, '_blank', 'noopener');
+  });
+  $('varslerX').addEventListener('click', function(){
+    write(VARSLER_SEEN_KEY, varslerData ? varslerData.checked : null);
+    renderVarsler();
+  });
+
+  /* ---------- oppgaveboble ---------- */
+  var bubbleTask = null;
+  function openBubble(t){
+    bubbleTask = t;
+    var s = subjectOf(t.sub);
+    var panel = $('bubble').querySelector('.panel');
+    panel.style.setProperty('--c', s.color);
+
+    $('bubSub').textContent = s.name;
+    $('bubSub').style.color = s.color;
+    $('bubTitle').textContent = t.title;
+
+    var now = new Date();
+    var meta = $('bubMeta'); meta.innerHTML = '';
+    var tl = timeLeft(new Date(t.due), now);
+    var c1 = document.createElement('span');
+    c1.className = 'chip' + (tl.tone === 'soon' ? ' soon' : '');
+    c1.textContent = (tl.tone === 'moved' ? '' : '⏱ ') + tl.text;
+    meta.appendChild(c1);
+    var c2 = document.createElement('span'); c2.className = 'chip';
+    c2.textContent = '⏳ ca ' + estimate(t) + ' min';
+    meta.appendChild(c2);
+    var c3 = document.createElement('span'); c3.className = 'chip' + (t.known === 0 ? ' new' : '');
+    c3.textContent = kindLabel(t);
+    meta.appendChild(c3);
+    var c4 = document.createElement('span'); c4.className = 'chip';
+    c4.textContent = complexityLabel(t.steps) + ' · ' + (t.steps || 1) + ' steg';
+    meta.appendChild(c4);
+    if (t.cat !== 'info'){
+      var c6 = document.createElement('span'); c6.className = 'chip tell';
+      c6.textContent = tellerText(t) + vurderingExtra(t);
+      meta.appendChild(c6);
+    }
+    if (st(t.id) === 'rejected'){
+      var c5 = document.createElement('span'); c5.className = 'chip soon';
+      c5.textContent = '↩ Sendt tilbake' + (state[t.id].note ? ': ' + state[t.id].note : '');
+      meta.appendChild(c5);
+    }
+
+    $('bubContent').textContent = t.content || t.info || t.title +
+      (t.first ? '\n\nFørste steg: ' + t.first : '');
+
+    /* sjekkliste */
+    var checks = checksFor(t);
+    var saved = checkStateFor(t);
+    var box = $('bubChecks'); box.innerHTML = '';
+    var count = checks.filter(function(_, i){ return saved[i]; }).length;
+    $('bubCount').textContent = count + ' av ' + checks.length + ' står på planen';
+    checks.forEach(function(text, i){
+      var row = document.createElement('label'); row.className = 'checkrow';
+      if (saved[i]) row.classList.add('done');
+      var cb = document.createElement('input'); cb.type = 'checkbox';
+      cb.checked = !!saved[i];
+      cb.addEventListener('change', function(){
+        setCheck(t, i, cb.checked);
+        row.classList.toggle('done', cb.checked);
+        var st2 = checkStateFor(t);
+        var cnt2 = checks.filter(function(_, j){ return st2[j]; }).length;
+        $('bubCount').textContent = cnt2 + ' av ' + checks.length + ' står på planen';
+      });
+      var span = document.createElement('span'); span.textContent = text;
+      row.appendChild(cb); row.appendChild(span);
+      box.appendChild(row);
+    });
+
+    /* 🧰 hjelpemidler til akkurat denne oppgaven */
+    var tools = $('bubTools');
+    if (t.cat !== 'info'){
+      tools.hidden = false; tools.innerHTML = '';
+      var th = document.createElement('div'); th.className = 'thead';
+      th.textContent = '🧰 Hjelp til denne oppgaven';
+      tools.appendChild(th);
+      toolHints(t).forEach(function(h){
+        var d = document.createElement('div'); d.textContent = h;
+        tools.appendChild(d);
+      });
+    } else {
+      tools.hidden = true;
+    }
+
+    /* lenke */
+    var wrap = $('bubLinkWrap'); wrap.innerHTML = '';
+    var lk = taskLink(t);
+    if (lk){
+      var btn = document.createElement('a');
+      btn.className = 'openbig'; btn.href = lk.url;
+      btn.target = '_blank'; btn.rel = 'noopener noreferrer';
+      btn.style.background = s.color;
+      btn.textContent = '📌 Åpne i ' + lk.name;
+      wrap.appendChild(btn);
+    } else {
+      var msg = document.createElement('div'); msg.className = 'hint';
+      msg.textContent = 'Ingen lenke lagt inn for dette faget ennå.';
+      wrap.appendChild(msg);
+    }
+
+    $('bubble').hidden = false;
+  }
+  function closeBubble(){ $('bubble').hidden = true; bubbleTask = null; }
+  $('bubClose').addEventListener('click', closeBubble);
+  $('bubble').addEventListener('click', function(e){ if (e.target === $('bubble')) closeBubble(); });
+  $('bubSpeak').addEventListener('click', function(){
+    if (!bubbleTask) return;
+    var t = bubbleTask;
+    speak(t.title + '. ' + (t.content || t.info || '') +
+          (t.first ? '. Første steg: ' + t.first : ''));
+  });
+  $('bubDone').addEventListener('click', function(){
+    if (!bubbleTask) return;
+    var t = bubbleTask;
+    closeBubble();
+    openHandIn(t);
+  });
+  $('bubStuck').addEventListener('click', function(){
+    if (!bubbleTask) return;
+    var t = bubbleTask;
+    closeBubble();
+    stuckFor(t);
+  });
+
+  /* ---------- kort ---------- */
+  var visible = [];
+
+  function taskCard(t, now){
+    var s = subjectOf(t.sub);
+    var el = document.createElement('article');
+    el.className = 'task';
+    el.style.setProperty('--c', s.color);
+
+    var r1 = document.createElement('div'); r1.className = 'row1';
+    var sub = document.createElement('span'); sub.className = 'subject'; sub.textContent = s.name;
+    var r1r = document.createElement('div'); r1r.className = 'row1r';
+    if (s.prio && s.prio < 9){
+      var pr = document.createElement('span'); pr.className = 'prio';
+      pr.textContent = 'Pri ' + s.prio;
+      r1r.appendChild(pr);
+    }
+    var sp = document.createElement('button');
+    sp.className = 'speak'; sp.type = 'button';
+    sp.setAttribute('aria-label', 'Les denne oppgaven høyt');
+    sp.textContent = '🔊';
+    sp.addEventListener('click', function(){
+      var tl = timeLeft(new Date(t.due), new Date());
+      var est = estimate(t);
+      speak(t.title + '. ' + s.name + '. Ca ' + est + ' minutter. ' + tl.text +
+            (t.first ? '. Første steg: ' + t.first : '') +
+            (t.tip ? '. Tips: ' + t.tip : ''));
+    });
+    r1r.appendChild(sp);
+    r1.appendChild(sub); r1.appendChild(r1r);
+
+    var h = document.createElement('h2'); h.className = 'title'; h.textContent = t.title;
+    h.addEventListener('click', function(){ openBubble(t); });
+    el.appendChild(r1); el.appendChild(h);
+
+    if (st(t.id) === 'rejected'){
+      var ret = document.createElement('div'); ret.className = 'returned';
+      ret.textContent = '↩ Sendt tilbake' + (state[t.id].note ? ': ' + state[t.id].note : '');
+      el.appendChild(ret);
+    }
+
+    var meta = document.createElement('div'); meta.className = 'meta';
+    var tl = timeLeft(new Date(t.due), now);
+    var p1 = document.createElement('span');
+    p1.className = 'chip' + (tl.tone === 'soon' ? ' soon' : '');
+    p1.textContent = (tl.tone === 'moved' ? '' : '⏱ ') + tl.text;
+    meta.appendChild(p1);
+
+    var est = estimate(t);
+    var p2 = document.createElement('span');
+    p2.className = 'chip';
+    p2.textContent = '⏳ ca ' + est + ' min';
+    meta.appendChild(p2);
+
+    var p3 = document.createElement('span');
+    p3.className = 'chip';
+    p3.textContent = complexityLabel(t.steps) + ' · ' + (t.steps || 1) + ' steg';
+    meta.appendChild(p3);
+
+    var p4 = document.createElement('span');
+    p4.className = 'chip' + (t.known === 0 ? ' new' : '');
+    p4.textContent = kindLabel(t);
+    meta.appendChild(p4);
+
+    var lk = taskLink(t);
+    if (lk && lk.name && lk.name !== 'lenke'){
+      var p5 = document.createElement('span');
+      p5.className = 'chip res';
+      p5.textContent = '📌 ' + lk.name;
+      meta.appendChild(p5);
+    }
+    if (t.cat !== 'info'){
+      var p6 = document.createElement('span');
+      p6.className = 'chip tell';
+      p6.textContent = tellerText(t);
+      meta.appendChild(p6);
+    }
+    el.appendChild(meta);
+
+    /* vis hele teksten */
+    var rm = document.createElement('button');
+    rm.className = 'readmore'; rm.type = 'button';
+    rm.textContent = '📄 Vis hele teksten og stegene';
+    rm.addEventListener('click', function(){ openBubble(t); });
+    el.appendChild(rm);
+
+    /* tips og alternativt innhold */
+    if (t.tip || t.alt){
+      var line = document.createElement('div'); line.className = 'tipline';
+      var tb = document.createElement('button'); tb.className = 'tipbtn'; tb.type = 'button';
+      tb.textContent = '💡 Tips';
+      var body = document.createElement('div'); body.className = 'tipbody'; body.hidden = true;
+      body.textContent = t.tip || '';
+      if (t.alt){
+        var ab = document.createElement('button'); ab.className = 'tipalt'; ab.type = 'button';
+        ab.textContent = '🎬 Finn video: ' + t.alt;
+        ab.addEventListener('click', function(){
+          window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(t.alt), '_blank', 'noopener');
+        });
+        body.appendChild(document.createElement('br'));
+        body.appendChild(ab);
+      }
+      tb.addEventListener('click', function(){ body.hidden = !body.hidden; });
+      line.appendChild(tb); line.appendChild(body);
+      el.appendChild(line);
+    }
+
+    var acts = document.createElement('div'); acts.className = 'actions';
+    var open = document.createElement('a'); open.className = 'open'; open.textContent = 'Åpne';
+    if (lk){ open.href = lk.url; open.target = '_blank'; open.rel = 'noopener noreferrer'; }
+    else {
+      open.href = '#';
+      open.addEventListener('click', function(ev){
+        ev.preventDefault();
+        toast('Ingen lenke for ' + s.name);
+      });
+    }
+    open.addEventListener('click', function(){
+      if (lk){ cfg.lastUsed = { url: lk.url, at: Date.now() }; write(CFG_KEY, cfg); }
+    });
+    var dn = document.createElement('button'); dn.className = 'done'; dn.type = 'button';
+    dn.textContent = 'Ferdig';
+    dn.addEventListener('click', function(){ openHandIn(t); });
+    acts.appendChild(open); acts.appendChild(dn);
+    el.appendChild(acts);
+    return el;
+  }
+
+  function infoCard(t){
+    var s = subjectOf(t.sub);
+    var el = document.createElement('div');
+    el.className = 'info-card';
+    el.style.setProperty('--c', s.color);
+
+    var tt = document.createElement('div'); tt.className = 'info-title'; tt.textContent = t.title;
+    var bd = document.createElement('div'); bd.className = 'info-body';
+    bd.textContent = t.info || '';
+    el.appendChild(tt); el.appendChild(bd);
+    if (t.place){
+      var pl = document.createElement('div'); pl.className = 'info-date';
+      pl.textContent = '📍 ' + t.place;
+      el.appendChild(pl);
+    }
+    var dt = document.createElement('div'); dt.className = 'info-date';
+    var d = new Date(t.due);
+    dt.textContent = isNaN(d.getTime()) ? '' :
+      d.toLocaleDateString('nb-NO', { weekday:'long', day:'numeric', month:'long' }) +
+      ' · ' + d.toLocaleTimeString('nb-NO', { hour:'2-digit', minute:'2-digit' });
+    el.appendChild(dt);
+    return el;
+  }
+
+  function sortByDue(a, b){ return new Date(a.due) - new Date(b.due) || (subjectOf(a.sub).prio - subjectOf(b.sub).prio); }
+
+  /* ---------- ukekart ---------- */
+  function planMonday(){
+    if (planInfo.monday){
+      var p = String(planInfo.monday).split('-');
+      if (p.length === 3){
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        if (!isNaN(d.getTime())) return d;
+      }
+    }
+    var n = new Date();
+    var dow = (n.getDay() + 6) % 7;
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate() - dow);
+  }
+  function renderWeek(feed){
+    var monday = planMonday();
+    var days = [];
+    for (var i = 0; i < 7; i++){
+      var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      days.push({ date:d, tasks:[] });
+    }
+    var weekTasks = [];
+    allTasks().forEach(function(t){
+      if (t.cat === 'info') return;
+      var due = new Date(t.due);
+      if (isNaN(due.getTime())) return;
+      for (var k = 0; k < 7; k++){
+        if (sameDay(due, days[k].date)){ days[k].tasks.push(t); weekTasks.push(t); break; }
+      }
+    });
+
+    var openCount = weekTasks.filter(function(t){
+      var s = st(t.id); return s === 'open' || s === 'rejected';
+    }).length;
+    var openMin = weekTasks.reduce(function(a, t){
+      var s = st(t.id);
+      return a + ((s === 'open' || s === 'rejected') ? estimate(t) : 0);
+    }, 0);
+
+    var sum = document.createElement('div'); sum.className = 'weeksum';
+    var wlabel = planInfo.week ? ('Uke ' + planInfo.week) : ('Uke ' + isoWeekOf(monday));
+    sum.innerHTML = wlabel + (planInfo.class ? ' · ' + planInfo.class : '') +
+      ' — ' + openCount + ' igjen' +
+      '<small>' + (openMin ? 'ca ' + openMin + ' minutter totalt' : 'Alt er gjort 🎉') + '</small>';
+    feed.appendChild(sum);
+
+    var gs = cfg.godStart || GOD_START_DEFAULT;
+    var grid = document.createElement('div'); grid.className = 'weekgrid';
+    var today = new Date();
+    days.forEach(function(day){
+      var col = document.createElement('div'); col.className = 'weekcol';
+      if (sameDay(day.date, today)) col.classList.add('today');
+
+      var wd = document.createElement('div'); wd.className = 'wd';
+      wd.textContent = day.date.toLocaleDateString('nb-NO', { weekday:'short' }).replace('.', '');
+      var wn = document.createElement('div'); wn.className = 'wnum';
+      wn.textContent = day.date.getDate();
+      col.appendChild(wd); col.appendChild(wn);
+
+      if (gs && gs.dag === day.date.getDay() && gs.navn){
+        var gp = document.createElement('button'); gp.className = 'pill gs'; gp.type = 'button';
+        gp.textContent = gs.navn;
+        gp.addEventListener('click', function(){
+          toast('🏫 ' + gs.navn + (gs.sted ? ' — ' + gs.sted : ''));
+        });
+        col.appendChild(gp);
+      }
+
+      var minSum = 0;
+      day.tasks.forEach(function(t){
+        var s = subjectOf(t.sub);
+        var pill = document.createElement('button');
+        pill.className = 'pill'; pill.type = 'button';
+        pill.textContent = abbr(t);
+        pill.style.background = s.color;
+        pill.title = t.title;
+        if (st(t.id) === 'approved') pill.classList.add('done');
+        pill.addEventListener('click', function(){ openBubble(t); });
+        col.appendChild(pill);
+        if (st(t.id) !== 'approved') minSum += estimate(t);
+      });
+      if (minSum){
+        var wm = document.createElement('div'); wm.className = 'wmin';
+        wm.textContent = minSum + 'm';
+        col.appendChild(wm);
+      }
+      grid.appendChild(col);
+    });
+    feed.appendChild(grid);
+
+    var list = document.createElement('div'); list.className = 'wlist';
+    var any = false;
+    days.forEach(function(day){
+      if (!day.tasks.length && !(gs && gs.dag === day.date.getDay() && gs.navn)) return;
+      any = true;
+      var dh = document.createElement('div'); dh.className = 'wdayhead';
+      dh.textContent = day.date.toLocaleDateString('nb-NO', { weekday:'long', day:'numeric', month:'short' });
+      list.appendChild(dh);
+      if (gs && gs.dag === day.date.getDay() && gs.navn){
+        var gr = document.createElement('div'); gr.className = 'wrow gsrow';
+        var gsp = document.createElement('span');
+        gsp.textContent = '🏫 ' + gs.navn + (gs.sted ? ' — ' + gs.sted : '');
+        gr.appendChild(gsp);
+        list.appendChild(gr);
+      }
+      day.tasks.forEach(function(t){
+        var s = subjectOf(t.sub);
+        var row = document.createElement('button');
+        row.className = 'wrow'; row.type = 'button';
+        if (st(t.id) === 'approved') row.classList.add('done');
+        var dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = s.color;
+        var span = document.createElement('span');
+        span.textContent = t.title + (st(t.id) === 'approved' ? ' ✓' : '');
+        row.appendChild(dot); row.appendChild(span);
+        row.addEventListener('click', function(){ openBubble(t); });
+        list.appendChild(row);
+      });
+    });
+    if (any) feed.appendChild(list);
+    else {
+      var em = document.createElement('div'); em.className = 'empty';
+      em.textContent = 'Ingen frister i denne uka 🎉';
+      feed.appendChild(em);
+    }
+  }
+
+  /* ---------- vis ---------- */
+  function renderTabs(counts){
+    var strip = $('tabs'); strip.innerHTML = '';
+    TABS.forEach(function(tab){
+      var b = document.createElement('button');
+      b.className = 'tab' + (tab.id === activeTab ? ' on' : '');
+      b.type = 'button';
+      var n = counts[tab.id];
+      b.textContent = tab.label + (n ? ' · ' + n : '');
+      b.addEventListener('click', function(){
+        activeTab = tab.id;
+        render();
+      });
+      strip.appendChild(b);
+    });
+  }
+
+  function render(){
+    var now = new Date();
+    var all = allTasks();
+    var doneCount = 0, pendingCount = 0;
+    var todo = [], infos = [], home = [], deliv = [];
+
+    all.forEach(function(t){
+      var s = st(t.id);
+      if (s === 'approved') { doneCount++; return; }
+      if (s === 'pending')  { pendingCount++; return; }
+      if (t.cat === 'info'){ infos.push(t); return; }
+      if (t.cat === 'deliveries'){ deliv.push(t); todo.push(t); }
+      else { home.push(t); todo.push(t); }
+    });
+
+    todo.sort(function(a, b){ return sortScore(a) - sortScore(b); });
+    infos.sort(sortByDue);
+    home.sort(sortByDue);
+    deliv.sort(sortByDue);
+
+    var total = all.length;
+    $('progressText').textContent = doneCount + ' av ' + total + ' gjort';
+    $('barFill').style.width = (total ? Math.round(doneCount / total * 100) : 0) + '%';
+
+    var pl = $('pendingLine');
+    if (pendingCount > 0){ pl.hidden = false; pl.textContent = '⏳ ' + pendingCount + ' venter på godkjenning'; }
+    else pl.hidden = true;
+
+    var dayTxt = now.toLocaleDateString(cfg.lang, { weekday:'long', day:'numeric', month:'long' });
+    if (planInfo.week) dayTxt += '  ·  ukeplan uke ' + planInfo.week + (planInfo.class ? ' ' + planInfo.class : '');
+    $('dayLabel').textContent = dayTxt;
+
+    renderTabs({
+      idag: 0, lekse: home.length, innlevering: deliv.length, info: 0, uke: 0
+    });
+
+    var feed = $('feed');
+    feed.innerHTML = '';
+    visible = [];
+
+    if (activeTab === 'idag'){
+      var show = todo.slice(0, 3);
+      if (show.length){
+        var hdl = document.createElement('div'); hdl.className = 'cat-head'; hdl.textContent = 'Lekse & innleveringer';
+        feed.appendChild(hdl);
+        show.forEach(function(t){ visible.push(t); feed.appendChild(taskCard(t, now)); });
+      } else if (pendingCount === 0){
+        var em = document.createElement('div'); em.className = 'empty';
+        em.textContent = 'Alt er gjort og godkjent denne uka 🎉';
+        feed.appendChild(em);
+      }
+    } else if (activeTab === 'lekse' || activeTab === 'innlevering'){
+      var arr = (activeTab === 'lekse') ? home : deliv;
+      if (arr.length){
+        arr.forEach(function(t){ visible.push(t); feed.appendChild(taskCard(t, now)); });
+      } else {
+        var em2 = document.createElement('div'); em2.className = 'empty';
+        em2.textContent = activeTab === 'lekse' ? 'Ingen lekse igjen 🎉' : 'Ingen innleveringer igjen 🎉';
+        feed.appendChild(em2);
+      }
+    } else if (activeTab === 'info'){
+      if (infos.length){
+        infos.forEach(function(t){ feed.appendChild(infoCard(t)); });
+      } else {
+        var em3 = document.createElement('div'); em3.className = 'empty';
+        em3.textContent = 'Ingen beskjeder denne uka.';
+        feed.appendChild(em3);
+      }
+    } else if (activeTab === 'uke'){
+      renderWeek(feed);
+    }
+
+    $('reflBtn').hidden = approvedThisWeek().length === 0;
+    updatePack();
+    buildResources();
+    renderVarsler();
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toast');
+    el.textContent = msg; el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- lever inn ---------- */
+  var handInTask = null;
+  function openHandIn(t){
+    handInTask = t;
+    var remote = remoteMode();
+    $('hiTask').textContent = t.title;
+    $('hiNote').value = ''; $('hiPin').value = '';
+    $('hiHeading').textContent = remote ? 'Send til godkjenning' : 'Voksen godkjenner';
+    $('hiHint').textContent = remote
+      ? 'Skriv noen ord om hva du har gjort. En voksen får e-post og må trykke Godkjenn før oppgaven blir grønn.'
+      : 'Skriv noen ord om hva du har gjort. En voksen skriver PIN-koden og godkjenner.';
+    $('hiSend').textContent = remote ? 'Send til godkjenning' : 'Godkjenn';
+    $('pinBox').hidden = remote;
+    $('handin').hidden = false;
+  }
+  function closeHandIn(){ $('handin').hidden = true; handInTask = null; }
+  $('hiCancel').addEventListener('click', closeHandIn);
+  $('handin').addEventListener('click', function(e){ if (e.target === $('handin')) closeHandIn(); });
+  $('hiSend').addEventListener('click', function(){
+    if (!handInTask) return;
+    var t = handInTask;
+    var note = $('hiNote').value.trim();
+    if (remoteMode()){
+      postRemote({ action:'submit', id:t.id, title:t.title, sub:subjectOf(t.sub).name,
+        due:new Date(t.due).toLocaleString('nb-NO'), note:note });
+      state[t.id] = { status:'pending', note:note, at:new Date().toISOString() };
+      write(STATE_KEY, state);
+      closeHandIn(); render();
+      toast('Sendt til godkjenning ✓');
+      return;
+    }
+    if (!hasPinAny()){ toast('Be en voksen sette PIN i innstillingene'); return; }
+    toast('Sjekker PIN …');
+    validatePin($('hiPin').value).then(function(ok){
+      if (!ok){ toast('Feil PIN'); return; }
+      state[t.id] = { status:'approved', note:note, at:new Date().toISOString() };
+      write(STATE_KEY, state);
+      closeHandIn(); render();
+      toast('Godkjent ✓');
+    });
+  });
+
+  /* ---------- les alle ---------- */
+  $('readBtn').addEventListener('click', function(){
+    if (speaking){
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      speaking = false; return;
+    }
+    if (!visible.length){ speak('Ingenting å gjøre nå.'); return; }
+    var parts = ['Du har ' + visible.length + (visible.length === 1 ? ' oppgave' : ' oppgaver') + '.'];
+    visible.forEach(function(t, i){
+      var s = subjectOf(t.sub);
+      var tl = timeLeft(new Date(t.due), new Date());
+      var est = estimate(t);
+      parts.push((i === 0 ? 'Første: ' : 'Neste: ') + s.name + '. ' + t.title +
+                 '. Ca ' + est + ' minutter. ' + tl.text +
+                 (t.first ? '. Første steg: ' + t.first : ''));
+    });
+    parts.push('Trykk Åpne for å begynne. Trykk Ferdig når du er ferdig.');
+    speak(parts.join(' '));
+  });
+
+  /* ---------- jeg står fast ---------- */
+  function buildStuckPrompt(t){
+    if (!t) return 'Jeg har ingen lekser akkurat nå. Spør meg hva jeg vil øve på.';
+    var s = subjectOf(t.sub);
+    var due = new Date(t.due);
+    return 'Jeg er 14 år og har dysleksi og ADHD, og jeg trenger hjelp med en lekse. ' +
+      'Fag: ' + s.name + '. Oppgave: ' + t.title + '. ' +
+      'Tekst fra planen: ' + (t.content || t.info || '') + ' ' +
+      'Frist: ' + (isNaN(due.getTime()) ? 'uspesifisert' : due.toLocaleString('nb-NO')) + '. ' +
+      (t.known === 0 ? 'Dette er nytt stoff for meg. ' : '') +
+      (t.first ? 'Første steg jeg har fått: ' + t.first + ' ' : '') +
+      'Forklar med korte setninger og ett lite steg om gangen. ' +
+      'Still meg ett spørsmål etter hvert steg. ' +
+      'Ikke skriv svaret for meg – hjelp meg å skrive det selv.';
+  }
+  function stuckFor(t){
+    var prompt = buildStuckPrompt(t);
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(prompt).catch(function(){});
+    }
+    window.open((cfg.ai || 'https://chatgpt.com/?q=') + encodeURIComponent(prompt), '_blank', 'noopener');
+    toast('Åpner chatten. Trykk 🎤 for å snakke.');
+  }
+  $('stuckBtn').addEventListener('click', function(){ stuckFor(visible[0]); });
+
+  /* ---------- PIN-lås ---------- */
+  function requestSettings(){
+    if (!hasPinAny()){
+      toast('Velg en PIN og lagre – da låses innstillingene');
+      openSheet(); return;
+    }
+    $('gatePin').value = '';
+    $('gateHint').textContent = 'Skriv PIN-koden (' + pinSource() + ') for å åpne innstillingene.';
+    $('gate').hidden = false;
+    $('gatePin').focus();
+  }
+  $('editBtn').addEventListener('click', requestSettings);
+  $('gateCancel').addEventListener('click', function(){ $('gate').hidden = true; });
+  $('gate').addEventListener('click', function(e){ if (e.target === $('gate')) $('gate').hidden = true; });
+  $('gateOk').addEventListener('click', gateCheck);
+  $('gatePin').addEventListener('keydown', function(e){ if (e.key === 'Enter') gateCheck(); });
+  function gateCheck(){
+    var v = $('gatePin').value;
+    if (!v.trim()) { toast('Skriv PIN'); return; }
+    $('gateOk').disabled = true;
+    toast('Sjekker PIN …');
+    validatePin(v).then(function(ok){
+      $('gateOk').disabled = false;
+      if (ok){ $('gate').hidden = true; openSheet(); }
+      else toast('Feil PIN');
+    });
+  }
+
+  /* ---------- innstillinger ---------- */
+  function buildLinkInputs(){
+    var box = $('linkBox'); box.innerHTML = '';
+    SUBJECTS.forEach(function(s){
+      var l = document.createElement('label');
+      l.textContent = s.name;
+      var i = document.createElement('input');
+      i.type = 'url'; i.inputMode = 'url'; i.placeholder = 'tom = følger config.json';
+      i.value = cfg.localUrls[s.id] || '';
+      i.dataset.sub = s.id;
+      l.appendChild(i); box.appendChild(l);
+    });
+  }
+  function buildSubjectSelect(){
+    var sel = $('newSub'); sel.innerHTML = '';
+    SUBJECTS.forEach(function(s){
+      var o = document.createElement('option');
+      o.value = s.id; o.textContent = s.name;
+      sel.appendChild(o);
+    });
+  }
+  function buildMine(){
+    var box = $('mine'); box.innerHTML = '';
+    userTasks.forEach(function(t){
+      var row = document.createElement('div'); row.className = 'mine-item';
+      var label = document.createElement('span');
+      label.textContent = t.title + ' · ' + new Date(t.due).toLocaleDateString('nb-NO');
+      var x = document.createElement('button');
+      x.type = 'button'; x.textContent = '×';
+      x.setAttribute('aria-label', 'Slett ' + t.title);
+      x.addEventListener('click', function(){
+        userTasks = userTasks.filter(function(u){ return u.id !== t.id; });
+        write(USER_KEY, userTasks);
+        delete state[t.id]; write(STATE_KEY, state);
+        buildMine(); render(); toast('Slettet');
+      });
+      row.appendChild(label); row.appendChild(x); box.appendChild(row);
+    });
+  }
+  function openSheet(){
+    buildLinkInputs(); buildMine();
+    $('resTeams').value = cfg.localRes.teams || '';
+    $('resIts').value = cfg.localRes.itslearning || '';
+    $('resOnenote').value = cfg.localRes.onenote || '';
+    $('resTibi').value = cfg.localRes.tibi || '';
+    $('resSrc').value = cfg.localSource ? cfg.sourceUrl : '';
+    $('aiInput').value = cfg.localAi ? cfg.ai : '';
+    $('apprInput').value = cfg.localApproval ? cfg.approvalUrl : '';
+    $('keyInput').value = cfg.approvalKey || '';
+    $('pinInput').value = cfg.localPin ? cfg.pin : '';
+    $('pinSource').textContent = 'PIN-kilde: ' + (pinSource() || 'ikke satt');
+    var rateOn = !!cfg.localRate;
+    $('rateLocal').checked = rateOn;
+    $('rateRange').disabled = !rateOn;
+    $('rateRange').value = Number(cfg.rate) || 0.95;
+    $('rateVal').textContent = (Number(cfg.rate) || 0.95).toFixed(2) + '×';
+    populateVoices();
+    $('sheet').hidden = false;
+  }
+  function closeSheet(){ $('sheet').hidden = true; }
+  $('closeBtn').addEventListener('click', closeSheet);
+  $('sheet').addEventListener('click', function(e){ if (e.target === $('sheet')) closeSheet(); });
+  $('rateLocal').addEventListener('change', function(){
+    $('rateRange').disabled = !$('rateLocal').checked;
+  });
+  $('rateRange').addEventListener('input', function(){
+    $('rateVal').textContent = Number($('rateRange').value).toFixed(2) + '×';
+  });
+  $('saveBtn').addEventListener('click', function(){
+    var inputs = document.querySelectorAll('#linkBox input');
+    cfg.localUrls = {};
+    for (var i = 0; i < inputs.length; i++){
+      var v = inputs[i].value.trim();
+      if (v){
+        cfg.urls[inputs[i].dataset.sub] = v;
+        cfg.localUrls[inputs[i].dataset.sub] = v;
+      }
+    }
+    cfg.localRes = {};
+    RESOURCES.forEach(function(r){
+      var rv = $(r.input).value.trim();
+      if (rv){ cfg.res[r.id] = rv; cfg.localRes[r.id] = rv; }
+    });
+    var sv = $('resSrc').value.trim();
+    if (sv){ cfg.sourceUrl = sv; cfg.localSource = true; } else cfg.localSource = false;
+
+    var aiV = $('aiInput').value.trim();
+    if (aiV){ cfg.ai = aiV; cfg.localAi = true; } else cfg.localAi = false;
+
+    cfg.voice = $('voiceSel').value;
+    cfg.localVoice = !!cfg.voice;
+    cfg.localRate = $('rateLocal').checked;
+    if (cfg.localRate) cfg.rate = Number($('rateRange').value) || 0.95;
+
+    var av = $('apprInput').value.trim();
+    if (av){ cfg.approvalUrl = av; cfg.localApproval = true; } else cfg.localApproval = false;
+    cfg.approvalKey = $('keyInput').value.trim();
+
+    var pv = $('pinInput').value.trim();
+    if (pv){ cfg.pin = pv; cfg.localPin = true; } else cfg.localPin = false;
+
+    write(CFG_KEY, cfg);
+    closeSheet(); render(); syncApprovals();
+    toast('Lagret');
+  });
+  $('resetBtn').addEventListener('click', function(){
+    state = {}; write(STATE_KEY, state);
+    closeSheet(); render(); toast('Nullstilt');
+  });
+  $('addBtn').addEventListener('click', function(){
+    var title = $('newTitle').value.trim();
+    var date = $('newDate').value;
+    var time = $('newTime').value || '08:30';
+    if (!title || !date){ toast('Skriv tittel og dato'); return; }
+    var t = {
+      id: 'u' + Date.now(),
+      cat: $('newCat').value,
+      sub: $('newSub').value,
+      title: title,
+      due: date + 'T' + time,
+      content: $('newText').value.trim(),
+      books: $('newBooks').value.trim(),
+      res: $('newRes').value || undefined,
+      link: $('newLink').value.trim() || undefined,
+      steps: Math.max(1, Number($('newSteps').value) || 3),
+      minutes: Math.max(5, Number($('newMinutes').value) || 30),
+      known: $('newKnown').checked ? 0 : 1,
+      first: 'Åpne ' + subjectOf($('newSub').value).name + ' og finn oppgaven.'
+    };
+    userTasks.push(t);
+    write(USER_KEY, userTasks);
+    $('newTitle').value = ''; $('newDate').value = ''; $('newBooks').value = '';
+    $('newText').value = ''; $('newLink').value = '';
+    buildMine(); render(); toast('Lagt til');
+  });
+  $('reflBtn').addEventListener('click', openReflection);
+
+  /* ---------- start ---------- */
+  buildSubjectSelect();
+  render();
+  loadConfig()
+    .then(loadPlan)
+    .then(loadVurd)
+    .then(loadVarsler)
+    .then(function(){ render(); syncApprovals(); });
+  syncApprovals();
+  setInterval(function(){ render(); }, 30000);
+  setInterval(function(){ syncApprovals(); }, 60000);
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden){ render(); syncApprovals(); }
+  });
+})();
 </script>
 </body>
 </html>
