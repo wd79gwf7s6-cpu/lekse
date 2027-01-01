@@ -1,0 +1,94 @@
+{
+  "week": 52,
+  "class": "8E",
+  "year": 2027,
+  "monday": "2027-01-11",
+  "source": "8E uke 52.docx",
+  "tasks": [
+    {
+      "id": "h-mat-a",
+      "cat": "homework",
+      "sub": "matematikk",
+      "title": "Oppgave 3.12–3.14 s.104–105 i Matemagisk",
+      "due": "2027-01-14T20:00",
+      "first": "Åpne Matemagisk kapittel 3.",
+      "content": "Oppgave 3.12-3.14 s.104-105 i Matemagisk.",
+      "res": "teams",
+      "steps": 3,
+      "minutes": 35,
+      "known": 0,
+      "checks": [
+        "Åpne s.104–105 i Matemagisk",
+        "Gjør oppgave 3.12",
+        "Gjør 3.13 og 3.14 — se regelboka om du står fast"
+      ],
+      "priority": 1
+    },
+    {
+      "id": "h-nat-a",
+      "cat": "homework",
+      "sub": "naturfag",
+      "title": "Les side 94–96, oppsummeringsoppgaver s.96",
+      "due": "2027-01-14T20:00",
+      "first": "Les side 94 med talesyntesen.",
+      "content": "Les side 94-96, gjør oppsummeringsoppgaver på s.96.",
+      "res": "teams",
+      "steps": 2,
+      "minutes": 30,
+      "known": 0,
+      "checks": [
+        "Les s.94–96 (Tibi har boka som lydbok)",
+        "Gjør oppsummeringsoppgavene på s.96"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "d-krle-a",
+      "cat": "deliveries",
+      "sub": "krle",
+      "title": "Fremføring — forbered deg",
+      "due": "2027-01-12T09:00",
+      "first": "Les gjennom det du skal si en gang.",
+      "content": "Fremføring i norskøkta — forbered deg.",
+      "res": "teams",
+      "steps": 2,
+      "minutes": 25,
+      "known": 1,
+      "checks": [
+        "Gå gjennom notatene dine",
+        "Øv fremføringen høyt én gang"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "d-nat-a",
+      "cat": "deliveries",
+      "sub": "naturfag",
+      "title": "Muntlig gruppepresentasjon",
+      "due": "2027-01-14T09:00",
+      "first": "Sjekk hvem du er i gruppe med.",
+      "content": "Muntlig gruppepresentasjon — gjør deg klar.",
+      "res": "teams",
+      "steps": 3,
+      "minutes": 30,
+      "known": 0,
+      "checks": [
+        "Sjekk gruppe og tema",
+        "Skriv 3 punkter du kan si om temaet",
+        "Øv høyt én gang med gruppa"
+      ],
+      "priority": 2
+    },
+    {
+      "id": "i-info-a",
+      "cat": "info",
+      "sub": "annet",
+      "title": "Tilbake til skolen mandag 11. januar",
+      "due": "2027-01-11T08:30",
+      "first": "Pakk sekken søndag kveld.",
+      "content": "Vi ses igjen mandag 11. januar — normal timeplan.",
+      "res": "teams",
+      "priority": 9
+    }
+  ]
+}

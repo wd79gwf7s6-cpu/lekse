@@ -1,0 +1,30 @@
+name: Sjekk Itslearning
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 06:00 norsk tid (vinterhalvaaret)
+  workflow_dispatch: {}    # knappen "Run workflow" for aa teste manuelt
+
+permissions:
+  contents: write
+
+jobs:
+  hent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hent repoet
+        uses: actions/checkout@v4
+
+      - name: Kjor hent_feed.py
+        env:
+          ITS_FEED: ${{ secrets.ITS_FEED }}
+        run: python3 hent_feed.py
+
+      - name: Lagre endringer
+        run: |
+          git config user.name  "lekse-bot"
+          git config user.email "bot@example.invalid"
+          git add varsler.json varsler_state.json
+          git diff --cached --quiet && echo "Ingen nye varsler" && exit 0
+          git commit -m "oppdaterer varsler"
+          git push

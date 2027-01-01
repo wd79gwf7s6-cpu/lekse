@@ -1,0 +1,54 @@
+{
+  "_kommentar": "Fylt ut fra IOP 09.11.2026 og vedtak 16.11.2026. Norsk mangler fordi vurderingsplanen ligger i Teams/OneNote - kopier den inn manuelt under fag.norsk. uke: [a, b] betyr ukene a til og med b. Ett tall betyr bare den uka.",
+
+  "opplæring": {
+    "vedtak": "2026/2027",
+    "ito_fag": ["matematikk", "engelsk"],
+    "timer_år": { "matematikk": 114, "engelsk": 57 },
+    "god_start": { "dag": 1, "navn": "God Start", "sted": "Trikkehallen" },
+    "prøvetilrettelegging": [
+      "dysleksivennlig prøve",
+      "store skriftlige oppgaver gjennomgått før prøven",
+      "talesyntese tillatt",
+      "utvidet tid på prøver"
+    ]
+  },
+
+  "fag": {
+    "norsk": [],
+
+    "matematikk": [
+      {
+        "uke": [34, 41],
+        "type": "Skriftlig prøve (uke 42)",
+        "status": "gjennomført",
+        "teller": "regning og forklaring — ikke pennestilen",
+        "niva": "lav (2) / god (4) / framifrå (6)"
+      },
+      {
+        "uke": [42, 51],
+        "type": "Fagdag (uke 48)",
+        "status": "neste",
+        "teller": "negative tall, brøk og desimaltall — også muntlig forklaring teller",
+        "niva": "se kjennetegn for måloppnåelse"
+      }
+    ],
+
+    "engelsk": [
+      {
+        "uke": [34, 43],
+        "type": "Tekst om selvvalgt bok (hovedkarakteren)",
+        "status": "gjennomført",
+        "teller": "innhold om hovedkarakteren og klart språk — ikke rettskriving",
+        "niva": "4 = klar og forståelig"
+      },
+      {
+        "uke": [43, 51],
+        "type": "Presentasjon av engelsktalende land",
+        "status": "neste",
+        "teller": "kunne fortelle om landet — ikke pennen",
+        "niva": "4 = tydelig og strukturert"
+      }
+    ]
+  }
+}
