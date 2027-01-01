@@ -5,8 +5,93 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 X-WR-CALNAME:Lekse
 BEGIN:VEVENT
+UID:deliveries-engelsk-2027-12-14@lekse
+DTSTAMP:20270101T085530Z
+DTSTART:20271214T1412
+DTEND:20271214T1442
+SUMMARY:Engelsk – Presentasjon av engelspråklig land i liten gruppe (i 
+ K&H-økten …
+DESCRIPTION:Første steg: Åpne Engelsk og sjekk hva som skal leveres.\nAn
+ slag: ca 45 min
+CATEGORIES:DELIVERIES
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Presentasjon av engelspråklig land i liten gruppe (i K&H-økt
+ en …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Presentasjon av engelspråklig land i liten gruppe (i K&H-økt
+ en …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:deliveries-norsk-2027-12-14@lekse
+DTSTAMP:20270101T085530Z
+DTSTART:20271214T1412
+DTEND:20271214T1442
+SUMMARY:Norsk – Innspilling og levering av presentasjon (for alle som ik
+ ke …
+DESCRIPTION:Første steg: Åpne Norsk og sjekk hva som skal leveres.\nAnsl
+ ag: ca 60 min
+CATEGORIES:DELIVERIES
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Innspilling og levering av presentasjon (for alle som ikke …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Innspilling og levering av presentasjon (for alle som ikke …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:deliveries-kh-2027-12-15@lekse
+DTSTAMP:20270101T085530Z
+DTSTART:20271215T1512
+DTEND:20271215T1542
+SUMMARY:Kunst og håndverk – Innlevering av powerpoint til sashiko-oppga
+ ven
+DESCRIPTION:Første steg: Åpne K&H og sjekk hva som skal leveres.\nAnslag
+ : ca 60 min
+CATEGORIES:DELIVERIES
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Innlevering av powerpoint til sashiko-oppgaven
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Innlevering av powerpoint til sashiko-oppgaven
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:deliveries-samfunn-2027-12-16@lekse
+DTSTAMP:20270101T085530Z
+DTSTART:20271216T1612
+DTEND:20271216T1642
+SUMMARY:Samfunnsfag – Fremføringer
+DESCRIPTION:Første steg: Åpne Samfunnsfag og sjekk hva som skal leveres.
+ \nAnslag: ca 45 min
+CATEGORIES:DELIVERIES
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Fremføringer
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Fremføringer
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:homework-engelsk-2027-12-20@lekse
-DTSTAMP:20270101T084559Z
+DTSTAMP:20270101T085530Z
 DTSTART:20271220T0830
 DTEND:20271220T0900
 SUMMARY:Engelsk – Mandag presenterer tre grupper om sitt engelskspråkli
@@ -29,7 +114,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:homework-kro-2027-12-20@lekse
-DTSTAMP:20270101T084559Z
+DTSTAMP:20270101T085530Z
 DTSTART:20271220T0830
 DTEND:20271220T0900
 SUMMARY:Kroppsøving – På tirsdag så har Tom avspasering
@@ -47,8 +132,56 @@ DESCRIPTION:På tirsdag så har Tom avspasering
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:info-annet-2027-12-20@lekse
+DTSTAMP:20270101T085530Z
+DTSTART:20271220T1730
+DTEND:20271220T1800
+SUMMARY:Info – Mandag: Velkommen til “Dørene åpnes” med juleavslut
+ ning for …
+DESCRIPTION:Mandag: Velkommen til “Dørene åpnes” med juleavslutning 
+ for elever og foresatte kl. 17.30. Se invitasjonen utsendt fra julegrupp
+ a. Vi gleder oss!\nFørste steg: Mandag: Velkommen til “Dørene åpnes
+ ” med juleavslutning for elever og foresatte kl. 17.30. Se invitasjone
+ n utsendt fra julegruppa. Vi gleder oss!\nAnslag: ca 20 min
+CATEGORIES:INFO
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Mandag: Velkommen til “Dørene åpnes” med juleavslutning 
+ for …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Mandag: Velkommen til “Dørene åpnes” med juleavslutning 
+ for …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:info-annet-2027-12-21@lekse
+DTSTAMP:20270101T085530Z
+DTSTART:20271221T0830
+DTEND:20271221T0900
+SUMMARY:Info – På tirsdag skal vi ha utegym pga "dørene …
+DESCRIPTION:På tirsdag skal vi ha utegym pga "dørene åpnes" på 10.trin
+ n. Oppmøte utenfor KRØ-salen\, ferdig skiftet klokka 08.30.\nFørste st
+ eg: På tirsdag skal vi ha utegym pga "dørene åpnes" på 10.trinn. Oppm
+ øte utenfor KRØ-salen\, ferdig skiftet klokka 08.30.\nAnslag: ca 20 min
+CATEGORIES:INFO
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:På tirsdag skal vi ha utegym pga "dørene …
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:På tirsdag skal vi ha utegym pga "dørene …
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:homework-kh-2027-12-21@lekse
-DTSTAMP:20270101T084559Z
+DTSTAMP:20270101T085530Z
 DTSTART:20271221T0830
 DTEND:20271221T0900
 SUMMARY:Kunst og håndverk – Mandag får dere hele økten til å jobbe m
@@ -69,7 +202,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:homework-norsk-2027-12-22@lekse
-DTSTAMP:20270101T084559Z
+DTSTAMP:20270101T085530Z
 DTSTART:20271222T0830
 DTEND:20271222T0900
 SUMMARY:Norsk – Dersom du ikke har spilt inn din analyse av …
@@ -88,7 +221,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:homework-samfunn-2027-12-22@lekse
-DTSTAMP:20270101T084559Z
+DTSTAMP:20270101T085530Z
 DTSTART:20271222T0830
 DTEND:20271222T0900
 SUMMARY:Samfunnsfag – Forbered deg til å fremføre miniprosjektet om he
@@ -111,7 +244,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:homework-matematikk-2027-12-23@lekse
-DTSTAMP:20270101T084559Z
+DTSTAMP:20270101T085530Z
 DTSTART:20271223T0830
 DTEND:20271223T0900
 SUMMARY:Matematikk – Oppgave 3.12-3.14 s.104-105 i matemagisk
@@ -131,7 +264,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:homework-naturfag-2027-12-23@lekse
-DTSTAMP:20270101T084559Z
+DTSTAMP:20270101T085530Z
 DTSTART:20271223T0830
 DTEND:20271223T0900
 SUMMARY:Naturfag – Les side 94-96\, gjør oppsummeringsoppgaver på s.96
@@ -147,6 +280,46 @@ BEGIN:VALARM
 TRIGGER:-PT60M
 ACTION:DISPLAY
 DESCRIPTION:Les side 94-96\, gjør oppsummeringsoppgaver på s.96
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:deliveries-krle-2028-01-05@lekse
+DTSTAMP:20270101T085530Z
+DTSTART:20280105T0501
+DTEND:20280105T0531
+SUMMARY:KRLE – Fremføringer (i norskøkta)
+DESCRIPTION:Første steg: Åpne KRLE og sjekk hva som skal leveres.\nAnsla
+ g: ca 45 min
+CATEGORIES:DELIVERIES
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Fremføringer (i norskøkta)
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Fremføringer (i norskøkta)
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:deliveries-naturfag-2028-01-07@lekse
+DTSTAMP:20270101T085530Z
+DTSTART:20280107T0701
+DTEND:20280107T0731
+SUMMARY:Naturfag – Muntlig gruppepresentasjon
+DESCRIPTION:Første steg: Åpne Naturfag og sjekk hva som skal leveres.\nA
+ nslag: ca 45 min
+CATEGORIES:DELIVERIES
+BEGIN:VALARM
+TRIGGER:-PT1440M
+ACTION:DISPLAY
+DESCRIPTION:Muntlig gruppepresentasjon
+END:VALARM
+BEGIN:VALARM
+TRIGGER:-PT60M
+ACTION:DISPLAY
+DESCRIPTION:Muntlig gruppepresentasjon
 END:VALARM
 END:VEVENT
 END:VCALENDAR

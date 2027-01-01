@@ -6,6 +6,62 @@
   "source": "8E uke 51.docx",
   "tasks": [
     {
+      "id": "deliveries-engelsk-2027-12-14",
+      "cat": "deliveries",
+      "sub": "engelsk",
+      "title": "Presentasjon av engelspråklig land i liten gruppe (i K&H-økten …",
+      "due": "2027-12-14T14:12",
+      "first": "Åpne Engelsk og sjekk hva som skal leveres.",
+      "content": "Presentasjon av engelspråklig land i liten gruppe (i K&H-økten mandag og engelskøkten onsdag)",
+      "res": "teams",
+      "steps": 2,
+      "minutes": 45,
+      "known": 1,
+      "priority": 1
+    },
+    {
+      "id": "deliveries-norsk-2027-12-14",
+      "cat": "deliveries",
+      "sub": "norsk",
+      "title": "Innspilling og levering av presentasjon (for alle som ikke …",
+      "due": "2027-12-14T14:12",
+      "first": "Åpne Norsk og sjekk hva som skal leveres.",
+      "content": "Innspilling og levering av presentasjon (for alle som ikke gjorde dette forrige uke)",
+      "res": "teams",
+      "steps": 2,
+      "minutes": 60,
+      "known": 1,
+      "priority": 1
+    },
+    {
+      "id": "deliveries-kh-2027-12-15",
+      "cat": "deliveries",
+      "sub": "kh",
+      "title": "Innlevering av powerpoint til sashiko-oppgaven",
+      "due": "2027-12-15T15:12",
+      "first": "Åpne K&H og sjekk hva som skal leveres.",
+      "content": "Innlevering av powerpoint til sashiko-oppgaven",
+      "res": "teams",
+      "steps": 1,
+      "minutes": 60,
+      "known": 1,
+      "priority": 3
+    },
+    {
+      "id": "deliveries-samfunn-2027-12-16",
+      "cat": "deliveries",
+      "sub": "samfunn",
+      "title": "Fremføringer",
+      "due": "2027-12-16T16:12",
+      "first": "Åpne Samfunnsfag og sjekk hva som skal leveres.",
+      "content": "fremføringer",
+      "res": "teams",
+      "steps": 1,
+      "minutes": 45,
+      "known": 1,
+      "priority": 2
+    },
+    {
       "id": "homework-engelsk-2027-12-20",
       "cat": "homework",
       "sub": "engelsk",
@@ -43,6 +99,32 @@
         "Elevene blir delt inn i løpegrupper på mandag(alle gruppene har en løpeleder)"
       ],
       "priority": 3
+    },
+    {
+      "id": "info-annet-2027-12-20",
+      "cat": "info",
+      "sub": "annet",
+      "title": "Mandag: Velkommen til “Dørene åpnes” med juleavslutning for …",
+      "due": "2027-12-20T17:30",
+      "first": "Mandag: Velkommen til “Dørene åpnes” med juleavslutning for elever og foresatte kl. 17.30. Se invitasjonen utsendt fra julegruppa. Vi gleder oss!",
+      "content": "Mandag: Velkommen til “Dørene åpnes” med juleavslutning for elever og foresatte kl. 17.30. Se invitasjonen utsendt fra julegruppa. Vi gleder oss!",
+      "res": "",
+      "info": "Mandag: Velkommen til “Dørene åpnes” med juleavslutning for elever og foresatte kl. 17.30. Se invitasjonen utsendt fra julegruppa. Vi gleder oss!",
+      "place": "",
+      "priority": 9
+    },
+    {
+      "id": "info-annet-2027-12-21",
+      "cat": "info",
+      "sub": "annet",
+      "title": "På tirsdag skal vi ha utegym pga \"dørene …",
+      "due": "2027-12-21T08:30",
+      "first": "På tirsdag skal vi ha utegym pga \"dørene åpnes\" på 10.trinn. Oppmøte utenfor KRØ-salen, ferdig skiftet klokka 08.30.",
+      "content": "På tirsdag skal vi ha utegym pga \"dørene åpnes\" på 10.trinn. Oppmøte utenfor KRØ-salen, ferdig skiftet klokka 08.30.",
+      "res": "",
+      "info": "På tirsdag skal vi ha utegym pga \"dørene åpnes\" på 10.trinn. Oppmøte utenfor KRØ-salen, ferdig skiftet klokka 08.30.",
+      "place": "",
+      "priority": 9
     },
     {
       "id": "homework-kh-2027-12-21",
@@ -125,6 +207,34 @@
       "steps": 2,
       "minutes": 35,
       "known": 0,
+      "priority": 2
+    },
+    {
+      "id": "deliveries-krle-2028-01-05",
+      "cat": "deliveries",
+      "sub": "krle",
+      "title": "Fremføringer (i norskøkta)",
+      "due": "2028-01-05T05:01",
+      "first": "Åpne KRLE og sjekk hva som skal leveres.",
+      "content": "Fremføringer (i norskøkta)",
+      "res": "teams",
+      "steps": 1,
+      "minutes": 45,
+      "known": 1,
+      "priority": 2
+    },
+    {
+      "id": "deliveries-naturfag-2028-01-07",
+      "cat": "deliveries",
+      "sub": "naturfag",
+      "title": "Muntlig gruppepresentasjon",
+      "due": "2028-01-07T07:01",
+      "first": "Åpne Naturfag og sjekk hva som skal leveres.",
+      "content": "Muntlig gruppepresentasjon",
+      "res": "teams",
+      "steps": 1,
+      "minutes": 45,
+      "known": 1,
       "priority": 2
     }
   ]
